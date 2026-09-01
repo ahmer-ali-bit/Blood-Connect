@@ -1,0 +1,244 @@
+import 'package:blood_connect/constants/app_colors.dart';
+import 'package:blood_connect/providers/request/create_request_provider.dart';
+import 'package:blood_connect/widgets/custom_back_button.dart';
+import 'package:blood_connect/widgets/custom_primary_button.dart';
+import 'package:blood_connect/widgets/custom_text_field.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+class CreateRequestScreen extends StatelessWidget {
+  const CreateRequestScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => CreateRequestProvider(),
+      child: const _CreateRequestView(),
+    );
+  }
+}
+
+class _CreateRequestView extends StatelessWidget {
+  const _CreateRequestView();
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final provider = context.watch<CreateRequestProvider>();
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundWhite,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+          child: Form(
+            key: provider.formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: height * 0.01),
+
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: const [
+                    CustomBackButton(),
+                    Text(
+                      'Create Request',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(width: 40),
+                  ],
+                ),
+
+                SizedBox(height: height * 0.03),
+
+                // 🩸 Blood Group
+                const Text(
+                  'Select Blood Group',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: height * 0.015),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.bloodGroups.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    mainAxisSpacing: height * 0.012,
+                    crossAxisSpacing: width * 0.025,
+                    childAspectRatio: 1.9,
+                  ),
+                  itemBuilder: (context, index) {
+                    final group = provider.bloodGroups[index];
+                    final isSelected = provider.selectedBloodGroup == group;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => context
+                          .read<CreateRequestProvider>()
+                          .selectBloodGroup(group),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.primaryRed
+                              : AppColors.backgroundWhite,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.primaryRed
+                                : AppColors.borderGrey,
+                          ),
+                        ),
+                        child: Text(
+                          group,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: isSelected
+                                ? Colors.white
+                                : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                SizedBox(height: height * 0.03),
+
+                // 🏥 Hospital
+                const Text(
+                  'Hospital Name',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: height * 0.01),
+                CustomTextField(
+                  controller: provider.hospitalController,
+                  hintText: 'Enter hospital name',
+                  prefixIcon: Icons.local_hospital_outlined,
+                  validator: provider.validateHospital,
+                ),
+
+                SizedBox(height: height * 0.02),
+
+                // 📍 Location
+                const Text(
+                  'Location',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: height * 0.01),
+                CustomTextField(
+                  controller: provider.locationController,
+                  hintText: 'Enter location (e.g. Lahore)',
+                  prefixIcon: Icons.location_on_outlined,
+                  validator: provider.validateLocation,
+                ),
+
+                SizedBox(height: height * 0.02),
+
+                // 🩸 Units
+                const Text(
+                  'Units Required',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: height * 0.01),
+                DropdownButtonFormField<String>(
+                  initialValue: provider.selectedUnits,
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: AppColors.textSecondary,
+                  ),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(
+                      Icons.water_drop_outlined,
+                      color: AppColors.textSecondary,
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: height * 0.018,
+                      horizontal: width * 0.04,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.backgroundWhite,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.borderGrey),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.borderGrey),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.primaryRed),
+                    ),
+                  ),
+                  items: provider.unitsList.map((unit) {
+                    return DropdownMenuItem(value: unit, child: Text(unit));
+                  }).toList(),
+                  onChanged: (val) =>
+                      context.read<CreateRequestProvider>().selectUnits(val),
+                ),
+
+                SizedBox(height: height * 0.02),
+
+                // 🚨 Urgent Toggle
+                Row(
+                  children: [
+                    Checkbox(
+                      value: provider.isUrgent,
+                      activeColor: AppColors.primaryRed,
+                      onChanged: (v) =>
+                          context.read<CreateRequestProvider>().toggleUrgent(v),
+                    ),
+                    const Text(
+                      'Mark as Urgent',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: height * 0.01),
+
+                // 📝 Note
+                const Text(
+                  'Request Note (Optional)',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: height * 0.01),
+                CustomTextField(
+                  controller: provider.noteController,
+                  hintText: 'Enter any additional information',
+                  maxLines: 4,
+                ),
+
+                SizedBox(height: height * 0.04),
+
+                CustomPrimaryButton(
+                  text: provider.isLoading ? 'Submitting...' : 'Submit Request',
+                  isLoading: provider.isLoading,
+                  onTap: provider.isLoading
+                      ? null
+                      : () => context
+                            .read<CreateRequestProvider>()
+                            .submitRequest(context),
+                ),
+
+                SizedBox(height: height * 0.03),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
