@@ -3,6 +3,7 @@ import 'package:blood_connect/providers/request/create_request_provider.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:blood_connect/widgets/custom_primary_button.dart';
 import 'package:blood_connect/widgets/custom_text_field.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -23,8 +24,9 @@ class _CreateRequestView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = context.watch<CreateRequestProvider>();
 
     return Scaffold(
@@ -44,26 +46,29 @@ class _CreateRequestView extends StatelessWidget {
                 // Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    CustomBackButton(),
+                  children: [
+                    const CustomBackButton(),
                     Text(
                       'Create Request',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: width * 0.048,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(width: 40),
+                    SizedBox(width: width * 0.1),
                   ],
                 ),
 
                 SizedBox(height: height * 0.03),
 
                 // 🩸 Blood Group
-                const Text(
+                Text(
                   'Select Blood Group',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: width * 0.038,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 SizedBox(height: height * 0.015),
                 GridView.builder(
@@ -80,7 +85,7 @@ class _CreateRequestView extends StatelessWidget {
                     final group = provider.bloodGroups[index];
                     final isSelected = provider.selectedBloodGroup == group;
                     return InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(width * 0.02),
                       onTap: () => context
                           .read<CreateRequestProvider>()
                           .selectBloodGroup(group),
@@ -90,7 +95,7 @@ class _CreateRequestView extends StatelessWidget {
                           color: isSelected
                               ? AppColors.primaryRed
                               : AppColors.backgroundWhite,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(width * 0.02),
                           border: Border.all(
                             color: isSelected
                                 ? AppColors.primaryRed
@@ -100,6 +105,7 @@ class _CreateRequestView extends StatelessWidget {
                         child: Text(
                           group,
                           style: TextStyle(
+                            fontSize: width * 0.038,
                             fontWeight: FontWeight.bold,
                             color: isSelected
                                 ? Colors.white
@@ -114,9 +120,12 @@ class _CreateRequestView extends StatelessWidget {
                 SizedBox(height: height * 0.03),
 
                 // 🏥 Hospital
-                const Text(
+                Text(
                   'Hospital Name',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: width * 0.035,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 SizedBox(height: height * 0.01),
                 CustomTextField(
@@ -129,9 +138,12 @@ class _CreateRequestView extends StatelessWidget {
                 SizedBox(height: height * 0.02),
 
                 // 📍 Location
-                const Text(
+                Text(
                   'Location',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: width * 0.035,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 SizedBox(height: height * 0.01),
                 CustomTextField(
@@ -144,9 +156,12 @@ class _CreateRequestView extends StatelessWidget {
                 SizedBox(height: height * 0.02),
 
                 // 🩸 Units
-                const Text(
+                Text(
                   'Units Required',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: width * 0.035,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 SizedBox(height: height * 0.01),
                 DropdownButtonFormField<String>(
@@ -167,15 +182,15 @@ class _CreateRequestView extends StatelessWidget {
                     filled: true,
                     fillColor: AppColors.backgroundWhite,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.borderGrey),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.borderGrey),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.primaryRed),
                     ),
                   ),
@@ -197,9 +212,10 @@ class _CreateRequestView extends StatelessWidget {
                       onChanged: (v) =>
                           context.read<CreateRequestProvider>().toggleUrgent(v),
                     ),
-                    const Text(
+                    Text(
                       'Mark as Urgent',
                       style: TextStyle(
+                        fontSize: width * 0.035,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
@@ -210,9 +226,12 @@ class _CreateRequestView extends StatelessWidget {
                 SizedBox(height: height * 0.01),
 
                 // 📝 Note
-                const Text(
+                Text(
                   'Request Note (Optional)',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: width * 0.035,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 SizedBox(height: height * 0.01),
                 CustomTextField(

@@ -1,5 +1,6 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/auth/forgot_password_provider.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:blood_connect/widgets/custom_primary_button.dart';
 import 'package:blood_connect/widgets/custom_text_field.dart';
@@ -23,8 +24,9 @@ class _ForgotPasswordView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     // Provider Access
     final provider = context.watch<ForgotPasswordProvider>();
@@ -32,7 +34,10 @@ class _ForgotPasswordView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+            child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -45,17 +50,17 @@ class _ForgotPasswordView extends StatelessWidget {
                   // 1️⃣ Header Row (Back Button & Title)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      CustomBackButton(),
+                    children: [
+                      const CustomBackButton(),
                       Text(
                         'Forgot Password',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: width * 0.05,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      SizedBox(width: 40), // Right spacing alignment
+                      SizedBox(width: width * 0.1), // Right spacing alignment
                     ],
                   ),
 
@@ -81,10 +86,10 @@ class _ForgotPasswordView extends StatelessWidget {
                   SizedBox(height: height * 0.03),
 
                   // 3️⃣ Main Title
-                  const Text(
+                  Text(
                     'Forgot Password?',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: width * 0.055,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -95,11 +100,11 @@ class _ForgotPasswordView extends StatelessWidget {
                   // 4️⃣ Subtitle Text
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: width * 0.04),
-                    child: const Text(
+                    child: Text(
                       'Enter your email or phone number and we’ll send you a link to reset your password.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: width * 0.035,
                         color: AppColors.textSecondary,
                         height: 1.4,
                         fontWeight: FontWeight.w400,
@@ -147,10 +152,10 @@ class _ForgotPasswordView extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Back to ',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: width * 0.035,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -158,10 +163,10 @@ class _ForgotPasswordView extends StatelessWidget {
                         onTap: () {
                           Navigator.pop(context); // Navigates back to Login
                         },
-                        child: const Text(
+                        child: Text(
                           'Login',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: width * 0.035,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primaryRed,
                           ),
@@ -176,6 +181,8 @@ class _ForgotPasswordView extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

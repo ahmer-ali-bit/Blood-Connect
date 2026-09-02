@@ -5,6 +5,7 @@ import 'package:blood_connect/screens/main%20wrapper/community/community.dart';
 import 'package:blood_connect/screens/main%20wrapper/find%20donor/find_donors.dart';
 import 'package:blood_connect/screens/main%20wrapper/home/home.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/profile_and_setting.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -35,19 +36,56 @@ class _MainWrapperView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MainWrapperProvider>();
+    final bool desktop = Responsive.isDesktop(context);
 
+    // ── Core page content ──
+    final Widget pageBody = PageView(
+      controller: provider.pageController,
+      onPageChanged: (index) =>
+          context.read<MainWrapperProvider>().onPageChanged(index),
+      physics: const NeverScrollableScrollPhysics(),
+      children: _screens,
+    );
+
+    final Widget bottomBar = _CustomBottomBar(
+      currentIndex: provider.currentIndex,
+      onTap: (index) => context.read<MainWrapperProvider>().changeTab(index),
+    );
+
+    // ── Mobile: exactly as before ──
+    if (!desktop) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundWhite,
+        body: pageBody,
+        bottomNavigationBar: bottomBar,
+      );
+    }
+
+    // ── Desktop: centered phone-width column ──
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
-      body: PageView(
-        controller: provider.pageController,
-        onPageChanged: (index) =>
-            context.read<MainWrapperProvider>().onPageChanged(index),
-        physics: const NeverScrollableScrollPhysics(), // swipe off (tabs only)
-        children: _screens,
-      ),
-      bottomNavigationBar: _CustomBottomBar(
-        currentIndex: provider.currentIndex,
-        onTap: (index) => context.read<MainWrapperProvider>().changeTab(index),
+      backgroundColor: AppColors.backgroundOffWhite,
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(
+            maxWidth: Responsive.maxContentWidth,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.backgroundWhite,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 0),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Expanded(child: pageBody),
+              bottomBar,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -62,7 +100,9 @@ class _CustomBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     return Container(
       decoration: BoxDecoration(
@@ -77,7 +117,10 @@ class _CustomBottomBar extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: width * 0.02, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: width * 0.02,
+            vertical: height * 0.01,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -134,6 +177,9 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
     final color = isActive ? AppColors.primaryRed : AppColors.textSecondary;
 
     return GestureDetector(
@@ -142,13 +188,13 @@ class _NavItem extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 4),
+          Icon(icon, color: color, size: width * 0.06),
+          SizedBox(height: height * 0.005),
           Text(
             label,
             style: TextStyle(
               color: color,
-              fontSize: 11,
+              fontSize: width * 0.028,
               fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
             ),
           ),

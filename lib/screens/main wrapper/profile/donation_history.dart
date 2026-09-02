@@ -1,5 +1,6 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/history/donation_history_provider.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -36,8 +37,9 @@ class _DonationHistoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = context.watch<DonationHistoryProvider>();
     final list = provider.donations;
 
@@ -47,8 +49,11 @@ class _DonationHistoryView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SafeArea(
-        child: Padding(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+          child: SafeArea(
+            child: Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
           child: Column(
             children: [
@@ -62,23 +67,23 @@ class _DonationHistoryView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: TextStyle(
+                        fontSize: width * 0.048,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 40),
+                  SizedBox(width: width * 0.1),
                 ],
               ),
               SizedBox(height: height * 0.01),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Auto-tracked from blood requests',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: width * 0.033,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -114,25 +119,28 @@ class _DonationHistoryView extends StatelessWidget {
                     ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
+                          children: [
                             Icon(
                               Icons.history,
-                              size: 56,
+                              size: width * 0.14,
                               color: AppColors.textHint,
                             ),
-                            SizedBox(height: 12),
+                            SizedBox(height: height * 0.015),
                             Text(
                               'No donation history yet',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: width * 0.04,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            SizedBox(height: 6),
+                            SizedBox(height: height * 0.008),
                             Text(
                               'History appears when this user creates blood requests.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: AppColors.textSecondary),
+                              style: TextStyle(
+                                fontSize: width * 0.033,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -158,7 +166,9 @@ class _DonationHistoryView extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 
@@ -177,13 +187,15 @@ class _HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     return Container(
       padding: EdgeInsets.all(width * 0.035),
       decoration: BoxDecoration(
         color: AppColors.backgroundWhite,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(color: AppColors.borderGrey),
       ),
       child: Row(
@@ -195,10 +207,10 @@ class _HistoryCard extends StatelessWidget {
               color: AppColors.lightRed,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.water_drop,
               color: AppColors.primaryRed,
-              size: 20,
+              size: width * 0.05,
             ),
           ),
           SizedBox(width: width * 0.035),
@@ -208,26 +220,26 @@ class _HistoryCard extends StatelessWidget {
               children: [
                 Text(
                   date,
-                  style: const TextStyle(
-                    fontSize: 15,
+                  style: TextStyle(
+                    fontSize: width * 0.038,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: height * 0.003),
                 Text(
                   hospital,
-                  style: const TextStyle(
-                    fontSize: 13,
+                  style: TextStyle(
+                    fontSize: width * 0.033,
                     color: AppColors.textSecondary,
                   ),
                 ),
                 if (bloodGroup.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  SizedBox(height: height * 0.003),
                   Text(
                     bloodGroup,
-                    style: const TextStyle(
-                      fontSize: 12,
+                    style: TextStyle(
+                      fontSize: width * 0.03,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primaryRed,
                     ),
@@ -238,8 +250,8 @@ class _HistoryCard extends StatelessWidget {
           ),
           Text(
             units,
-            style: const TextStyle(
-              fontSize: 13,
+            style: TextStyle(
+              fontSize: width * 0.033,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
             ),

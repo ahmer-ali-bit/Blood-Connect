@@ -2,6 +2,7 @@ import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/auth/login_provider.dart';
 import 'package:blood_connect/screens/auth/forgot_password.dart';
 import 'package:blood_connect/screens/auth/sign_up.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_primary_button.dart';
 import 'package:blood_connect/widgets/custom_text_field.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,7 @@ class _LoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = Responsive.mobileSize(context);
     final height = size.height;
     final width = size.width;
 
@@ -35,7 +36,9 @@ class _LoginView extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width * 0.9),
+            constraints: const BoxConstraints(
+              maxWidth: Responsive.maxContentWidth,
+            ),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: EdgeInsets.symmetric(horizontal: width * 0.06),
@@ -68,7 +71,7 @@ class _LoginView extends StatelessWidget {
                       child: Image.asset(
                         'assets/images/blood drop.png',
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorBuilder: (_, _, _) => Icon(
                           Icons.water_drop,
                           size: width * 0.25,
                           color: AppColors.primaryRed,
@@ -92,10 +95,11 @@ class _LoginView extends StatelessWidget {
 
                     SizedBox(height: height * 0.005),
 
-                    const Center(
+                    Center(
                       child: Text(
                         'Login to continue',
                         style: TextStyle(
+                          fontSize: width * 0.035,
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
@@ -184,9 +188,12 @@ class _LoginView extends StatelessWidget {
                           padding: EdgeInsets.symmetric(
                             horizontal: width * 0.02,
                           ),
-                          child: const Text(
+                          child: Text(
                             'or continue with',
-                            style: TextStyle(color: AppColors.textSecondary),
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: width * 0.033,
+                            ),
                           ),
                         ),
 
@@ -290,7 +297,7 @@ class _SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = Responsive.mobileSize(context);
     final width = size.width;
     final height = size.height;
 
@@ -307,22 +314,24 @@ class _SocialButton extends StatelessWidget {
           children: [
             CircleAvatar(
               backgroundColor: Colors.transparent,
-              radius: width * 0.03,
+              radius: width * 0.025,
               child: Image.asset(
                 iconPath,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) =>
-                    Icon(Icons.g_mobiledata, size: width * 0.06),
+                errorBuilder: (_, _, _) =>
+                    Icon(Icons.g_mobiledata, size: width * 0.04),
               ),
             ),
 
             SizedBox(width: width * 0.025),
 
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: width * 0.037,
+            Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: width * 0.035,
+                ),
               ),
             ),
           ],

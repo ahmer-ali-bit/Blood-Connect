@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/screens/auth/login.dart';
 import 'package:blood_connect/screens/main%20wrapper/main_wrapper.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -46,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen>
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => isLoggedIn ? MainWrapperScreen() : const LoginScreen(),
+        builder: (_) => isLoggedIn ? const MainWrapperScreen() : const LoginScreen(),
       ),
     );
   }
@@ -59,15 +60,19 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SizedBox(
-        height: height,
-        width: width,
-        child: Stack(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+          child: SizedBox(
+            height: height,
+            width: width,
+            child: Stack(
           children: [
             // -------------------------------------------------------------
             // 1️⃣ CENTER CONTENT (Logo, App Name, Subtitle)
@@ -88,9 +93,9 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Image.asset(
                           'assets/images/blood drop.png',
                           fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => const Icon(
+                          errorBuilder: (_, _, _) => Icon(
                             Icons.water_drop_rounded,
-                            size: 80,
+                            size: width * 0.2,
                             color: AppColors.primaryRed,
                           ),
                         ),
@@ -122,11 +127,11 @@ class _SplashScreenState extends State<SplashScreen>
                       SizedBox(height: height * 0.012),
 
                       // 📝 Tagline Subtitle
-                      const Text(
+                      Text(
                         'Be a donor. Be someone’s hope.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: width * 0.035,
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
@@ -163,7 +168,9 @@ class _SplashScreenState extends State<SplashScreen>
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 

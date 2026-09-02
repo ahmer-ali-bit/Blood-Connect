@@ -1,4 +1,5 @@
 import 'package:blood_connect/constants/app_colors.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 
 class CustomPrimaryButton extends StatelessWidget {
@@ -19,7 +20,7 @@ class CustomPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = Responsive.mobileSize(context);
     final height = size.height;
     final width = size.width;
 

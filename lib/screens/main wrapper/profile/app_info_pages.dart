@@ -1,4 +1,5 @@
 import 'package:blood_connect/constants/app_colors.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 
@@ -25,13 +26,17 @@ class InfoContentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SafeArea(
-        child: Column(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+          child: SafeArea(
+            child: Column(
           children: [
             Padding(
               padding: EdgeInsets.symmetric(
@@ -45,14 +50,14 @@ class InfoContentScreen extends StatelessWidget {
                     child: Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: TextStyle(
+                        fontSize: width * 0.048,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 40),
+                  SizedBox(width: width * 0.1),
                 ],
               ),
             ),
@@ -104,7 +109,9 @@ class InfoContentScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 

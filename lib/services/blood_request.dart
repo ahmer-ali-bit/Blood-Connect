@@ -1,15 +1,20 @@
 import 'package:blood_connect/services/donation_services.dart';
+import 'package:blood_connect/services/notification_service.dart'; // 🟢 Added this import
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 class RequestService {
-  static final _firestore = FirebaseFirestore.instance;
-  static final _auth = FirebaseAuth.instance;
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final FirebaseAuth _auth = FirebaseAuth.instance;
+
   static const String collection = 'blood_requests';
+
   static String? get _uid => _auth.currentUser?.uid;
 
-  // 🟢 CREATE + AUTO HISTORY ENTRY
+  // ─────────────────────────────────────────────
+  // 🟢 CREATE REQUEST (With History + Notification)
+  // ─────────────────────────────────────────────
   static Future<void> createRequest({
     required String bloodGroup,
     required String hospitalName,
@@ -31,9 +36,11 @@ class RequestService {
         requesterName = data['name']?.toString() ?? requesterName;
         requesterPhone = data['phone']?.toString() ?? requesterPhone;
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Profile fetch skip: $e');
+    }
 
-    // 1. Create request in Firestore
+    // 1. Create Request
     final docRef = await _firestore.collection(collection).add({
       'bloodGroup': bloodGroup,
       'hospitalName': hospitalName.trim(),
@@ -48,7 +55,7 @@ class RequestService {
       'createdAt': FieldValue.serverTimestamp(),
     });
 
-    // 2. 🟢 Auto add to Donation History
+    // 2. Auto Add to User's Donation History
     try {
       await DonationService.addFromRequest(
         requestId: docRef.id,
@@ -61,9 +68,23 @@ class RequestService {
     } catch (e) {
       debugPrint('Auto donation history add failed: $e');
     }
+
+    // 3. 🟢 Auto Bhejein Sabhi Dusre Users Ko Notifications
+    try {
+      await NotificationService.notifyOthersAboutNewRequest(
+        bloodGroup: bloodGroup,
+        hospitalName: hospitalName.trim(),
+        isUrgent: isUrgent,
+        requesterName: requesterName,
+      );
+    } catch (e) {
+      debugPrint('Auto notify others failed: $e');
+    }
   }
 
-  // 🟢 CANCEL + AUTO REMOVE FROM HISTORY
+  // ─────────────────────────────────────────────
+  // 🟢 CANCEL REQUEST
+  // ─────────────────────────────────────────────
   static Future<void> cancelRequest(String requestId) async {
     final uid = _uid;
     if (uid == null) throw 'Please login first.';
@@ -78,10 +99,10 @@ class RequestService {
       throw 'You can only cancel your own requests.';
     }
 
-    // 1. Delete request completely (as per your workflow)
+    // 1. Completely delete the request
     await docRef.delete();
 
-    // 2. 🟢 Auto delete linked donation entry from history
+    // 2. Delete from linked history
     try {
       await DonationService.deleteByRequestId(requestId);
     } catch (e) {
@@ -90,7 +111,7 @@ class RequestService {
   }
 
   // ─────────────────────────────────────────────
-  // MY REQUESTS (Logout Safe Stream)
+  // MY REQUESTS (LOGOUT SAFE STREAM)
   // ─────────────────────────────────────────────
   static Stream<List<Map<String, dynamic>>> streamMyRequests() async* {
     final uid = _uid;
@@ -123,13 +144,13 @@ class RequestService {
         yield list;
       }
     } catch (e) {
-      debugPrint('streamMyRequests: $e');
+      debugPrint('streamMyRequests caught logout exception safely: $e');
       yield [];
     }
   }
 
   // ─────────────────────────────────────────────
-  // OTHERS' REQUESTS
+  // OTHERS' REQUESTS (LOGOUT SAFE STREAM)
   // ─────────────────────────────────────────────
   static Stream<List<Map<String, dynamic>>> streamOthersRequests() async* {
     final uid = _uid;
@@ -151,8 +172,10 @@ class RequestService {
           try {
             final data = Map<String, dynamic>.from(doc.data());
             data['id'] = doc.id;
+
             if ((data['status']?.toString() ?? 'open') != 'open') continue;
             if ((data['requesterId']?.toString() ?? '') == uid) continue;
+
             list.add(data);
           } catch (_) {}
         }
@@ -160,7 +183,7 @@ class RequestService {
         yield list;
       }
     } catch (e) {
-      debugPrint('streamOthersRequests: $e');
+      debugPrint('streamOthersRequests caught logout exception safely: $e');
       yield [];
     }
   }

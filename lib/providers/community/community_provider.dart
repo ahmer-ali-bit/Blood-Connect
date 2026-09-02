@@ -1,82 +1,20 @@
+import 'package:blood_connect/utils/url_helper.dart';
 import 'package:flutter/material.dart';
 
 class CommunityProvider extends ChangeNotifier {
-  String _selectedFilter = 'All'; // Filters: All, Facebook, Instagram, Videos
+  // 🟢 PWS Lodhran Real Social Media Links
+  final String fbPage = 'https://www.facebook.com/share/14g6ov63oUZ/';
+  final String fbGroup = 'https://www.facebook.com/share/g/1JYwJdY5oa/';
+  final String instagram =
+      'https://www.instagram.com/patient_welfare_society_reg?igsh=eHRzdHJhcW5idmx5';
+  final String tiktok =
+      'https://www.tiktok.com/@pws11220?_r=1&_t=ZS-97pNSic61vJ';
+  final String youtube = 'https://www.youtube.com/@pwspakistan4757';
+  final String whatsapp =
+      'https://whatsapp.com/channel/0029Vaek44eBKfhwdUTqvO0O';
 
-  String get selectedFilter => _selectedFilter;
-
-  final List<String> filters = const ['All', 'Facebook', 'Instagram', 'Videos'];
-
-  // 🟢 Crash-proof mock posts data
-  final List<Map<String, dynamic>> _allPosts = [
-    {
-      'id': '1',
-      'authorName': 'BloodConnect Official',
-      'authorImage': '', // Safe fallback
-      'timeAgo': '2 hours ago',
-      'content':
-          'Every drop counts! 🩸\nTogether we can save more lives.\n#DonateBlood #SaveLives',
-      'postImage': null, // Programmatic Banner Card render hoga
-      'bannerTitle': 'DONATE BLOOD\nSAVE LIVES',
-      'likes': 125,
-      'shares': 12,
-      'isLiked': true,
-      'platform': 'Facebook',
-    },
-    {
-      'id': '2',
-      'authorName': 'BloodConnect Official',
-      'authorImage': '',
-      'timeAgo': '1 day ago',
-      'content':
-          'Blood donation camp was a huge success in Lahore General Hospital!\nThank you everyone for participating ❤️',
-      'postImage': null,
-      'bannerTitle': null, // Text-only post
-      'likes': 342,
-      'shares': 45,
-      'isLiked': false,
-      'platform': 'Instagram',
-    },
-    {
-      'id': '3',
-      'authorName': 'BloodConnect Official',
-      'authorImage': '',
-      'timeAgo': '3 days ago',
-      'content':
-          'Learn how your single blood donation helps emergency room patients in critical condition.',
-      'postImage': null,
-      'bannerTitle': 'BE A DONOR\nBE SOMEONE\'S HOPE',
-      'likes': 89,
-      'shares': 8,
-      'isLiked': false,
-      'platform': 'Videos',
-    },
-  ];
-
-  // 🔹 Filtered Posts
-  List<Map<String, dynamic>> get posts {
-    if (_selectedFilter == 'All') return _allPosts;
-    return _allPosts
-        .where((post) => post['platform'] == _selectedFilter)
-        .toList();
-  }
-
-  void setFilter(String filter) {
-    _selectedFilter = filter;
-    notifyListeners();
-  }
-
-  void toggleLike(String postId) {
-    final index = _allPosts.indexWhere((p) => p['id'] == postId);
-    if (index != -1) {
-      final isLiked = _allPosts[index]['isLiked'];
-      _allPosts[index]['isLiked'] = !isLiked;
-      _allPosts[index]['likes'] += isLiked ? -1 : 1;
-      notifyListeners();
-    }
-  }
-
-  void sharePost(String postId) {
-    debugPrint('Sharing post $postId');
+  /// Link open karne ka universal function
+  Future<void> openSocialLink(BuildContext context, String url) async {
+    await UrlHelper.openUrl(context, url);
   }
 }

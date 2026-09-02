@@ -8,6 +8,7 @@ import 'package:blood_connect/screens/main%20wrapper/home/notification.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/donor_profile.dart';
 import 'package:blood_connect/services/auth_services.dart';
 import 'package:blood_connect/utils/profile_image_helper.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/utils/url_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -17,8 +18,9 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
@@ -38,15 +40,15 @@ class HomeScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Home',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: width * 0.055,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: height * 0.008),
                       Consumer<ProfileProvider>(
                         builder: (context, profileProvider, child) {
                           final location = profileProvider.userData['location'];
@@ -57,20 +59,20 @@ class HomeScreen extends StatelessWidget {
 
                           return Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.location_on,
                                 color: AppColors.primaryRed,
-                                size: 16,
+                                size: width * 0.04,
                               ),
-                              const SizedBox(width: 4),
+                              SizedBox(width: width * 0.01),
                               ConstrainedBox(
                                 constraints: BoxConstraints(
                                   maxWidth: width * 0.42,
                                 ),
                                 child: Text(
                                   displayLocation,
-                                  style: const TextStyle(
-                                    fontSize: 13,
+                                  style: TextStyle(
+                                    fontSize: width * 0.032,
                                     color: AppColors.textSecondary,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -78,10 +80,10 @@ class HomeScreen extends StatelessWidget {
                                   maxLines: 1,
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_arrow_down,
                                 color: AppColors.textSecondary,
-                                size: 18,
+                                size: width * 0.045,
                               ),
                             ],
                           );
@@ -92,6 +94,7 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // 🟢 REAL Notification Icon (Live Firestore)
                       const _NotificationIcon(),
                       SizedBox(width: width * 0.03),
                       Consumer<ProfileProvider>(
@@ -132,19 +135,19 @@ class HomeScreen extends StatelessWidget {
                   final username = profileProvider.userData['name'] ?? 'User';
                   return Text(
                     'Hi, $username 👋',
-                    style: const TextStyle(
-                      fontSize: 20,
+                    style: TextStyle(
+                      fontSize: width * 0.055,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   );
                 },
               ),
-              const SizedBox(height: 4),
-              const Text(
+              SizedBox(height: height * 0.005),
+              Text(
                 'Your small step can save lives.',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: width * 0.032,
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -190,23 +193,22 @@ class HomeScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Urgent Requests',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: width * 0.042,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   GestureDetector(
                     onTap: () {
-                      // View All → Find Donors tab (others' requests)
                       context.read<MainWrapperProvider>().changeTab(1);
                     },
-                    child: const Text(
+                    child: Text(
                       'View All',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: width * 0.033,
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
@@ -217,13 +219,13 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.015),
 
-              // 🟢 LIVE URGENT REQUESTS CARDS WITH PROFILE PICTURES
+              // 🟢 LIVE URGENT REQUESTS
               Consumer<OthersRequestsProvider>(
                 builder: (context, requestsProvider, child) {
                   if (requestsProvider.isLoading) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: height * 0.03),
+                      child: const Center(
                         child: CircularProgressIndicator(
                           color: AppColors.primaryRed,
                         ),
@@ -239,13 +241,13 @@ class HomeScreen extends StatelessWidget {
                       padding: EdgeInsets.all(width * 0.04),
                       decoration: BoxDecoration(
                         color: AppColors.lightRed.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(width * 0.03),
                       ),
-                      child: const Text(
+                      child: Text(
                         'No urgent requests from others right now.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: width * 0.033,
                           color: AppColors.textSecondary,
                           height: 1.4,
                         ),
@@ -277,20 +279,22 @@ class HomeScreen extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// Notification icon
+// 🟢 REAL NOTIFICATION ICON (Live Firebase)
 // ─────────────────────────────────────────────
 class _NotificationIcon extends StatelessWidget {
   const _NotificationIcon();
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = Responsive.mobileSize(context).width;
+
+    // 🟢 Global singleton se live listen karega
     final notifications = NotificationProvider.instance;
 
     return AnimatedBuilder(
       animation: notifications,
       builder: (context, _) {
-        final unreadCount = notifications.unreadCount;
+        final unreadCount = notifications.unreadCount; // 🟢 REAL COUNT
 
         return GestureDetector(
           onTap: () {
@@ -302,6 +306,7 @@ class _NotificationIcon extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              // Bell icon container
               Container(
                 width: width * 0.11,
                 height: width * 0.11,
@@ -309,25 +314,30 @@ class _NotificationIcon extends StatelessWidget {
                   color: AppColors.lightRed.withValues(alpha: 0.5),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_none_rounded,
                   color: AppColors.primaryRed,
-                  size: 22,
+                  size: width * 0.055,
                 ),
               ),
+
+              // 🔴 Badge — only when real unread > 0
               if (unreadCount > 0)
                 Positioned(
-                  right: -1,
-                  top: -1,
+                  right: -2,
+                  top: -2,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    constraints: const BoxConstraints(
-                      minWidth: 18,
-                      minHeight: 18,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.012,
+                      vertical: width * 0.005,
+                    ),
+                    constraints: BoxConstraints(
+                      minWidth: width * 0.05,
+                      minHeight: width * 0.05,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.primaryRed,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(width * 0.05),
                       border: Border.all(
                         color: AppColors.backgroundWhite,
                         width: 1.5,
@@ -336,9 +346,9 @@ class _NotificationIcon extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       unreadCount > 9 ? '9+' : '$unreadCount',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: width * 0.026,
                         fontWeight: FontWeight.bold,
                         height: 1.1,
                       ),
@@ -354,14 +364,16 @@ class _NotificationIcon extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// Blood type card
+// Blood Type Card
 // ─────────────────────────────────────────────
 class _BloodTypeCard extends StatelessWidget {
   const _BloodTypeCard();
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     return Consumer<ProfileProvider>(
       builder: (context, profileProvider, child) {
@@ -371,7 +383,7 @@ class _BloodTypeCard extends StatelessWidget {
           padding: EdgeInsets.all(width * 0.04),
           decoration: BoxDecoration(
             color: AppColors.backgroundWhite,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(width * 0.035),
             border: Border.all(color: AppColors.borderGrey),
           ),
           child: Row(
@@ -383,10 +395,10 @@ class _BloodTypeCard extends StatelessWidget {
                   color: AppColors.lightRed,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.favorite,
                   color: AppColors.primaryRed,
-                  size: 22,
+                  size: width * 0.055,
                 ),
               ),
               SizedBox(width: width * 0.04),
@@ -396,42 +408,46 @@ class _BloodTypeCard extends StatelessWidget {
                   children: [
                     Text(
                       bloodGroup,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: width * 0.04,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primaryRed,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    const Text(
+                    SizedBox(height: height * 0.004),
+                    Text(
                       'Blood Type',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: width * 0.03,
                         color: AppColors.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(height: 35, width: 1, color: AppColors.borderGrey),
+              Container(
+                height: height * 0.08,
+                width: 1,
+                color: AppColors.borderGrey,
+              ),
               SizedBox(width: width * 0.04),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Donor',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: width * 0.04,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primaryRed,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    SizedBox(height: height * 0.004),
                     Text(
                       'You can donate now.',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: width * 0.03,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -447,7 +463,7 @@ class _BloodTypeCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// Feature cards
+// Feature Card
 // ─────────────────────────────────────────────
 class _FeatureCard extends StatelessWidget {
   final IconData icon;
@@ -464,7 +480,9 @@ class _FeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     return GestureDetector(
       onTap: onTap,
@@ -472,7 +490,7 @@ class _FeatureCard extends StatelessWidget {
         padding: EdgeInsets.all(width * 0.04),
         decoration: BoxDecoration(
           color: AppColors.lightRed.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(width * 0.035),
         ),
         child: Row(
           children: [
@@ -483,7 +501,11 @@ class _FeatureCard extends StatelessWidget {
                 color: AppColors.backgroundWhite,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primaryRed, size: 24),
+              child: Icon(
+                icon,
+                color: AppColors.primaryRed,
+                size: width * 0.06,
+              ),
             ),
             SizedBox(width: width * 0.04),
             Column(
@@ -491,17 +513,17 @@ class _FeatureCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 16,
+                  style: TextStyle(
+                    fontSize: width * 0.04,
                     fontWeight: FontWeight.bold,
                     color: AppColors.primaryRed,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: height * 0.004),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: width * 0.03,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -515,7 +537,7 @@ class _FeatureCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// Stateful Wrapper to Fetch Requester Image
+// Urgent Card With Profile Loader
 // ─────────────────────────────────────────────
 class _UrgentRequestCardWithProfile extends StatefulWidget {
   final Map<String, dynamic> req;
@@ -557,7 +579,6 @@ class _UrgentRequestCardWithProfileState
     final phone = req['requesterPhone']?.toString().trim() ?? '';
     final requesterId = req['requesterId']?.toString() ?? '';
 
-    // Default map without image
     Map<String, String> map = {
       'id': requesterId,
       'name': req['requesterName']?.toString() ?? 'Donor',
@@ -595,7 +616,7 @@ class _UrgentRequestCardWithProfileState
             'lastDonation': data['lastDonation']?.toString() ?? '',
             'totalDonations': data['totalDonations']?.toString() ?? '',
             'donorSince': data['donorSince']?.toString() ?? '',
-            'image': data['image']?.toString() ?? '', // 🟢 REAL IMAGE HERE
+            'image': data['image']?.toString() ?? '',
             'hospitalName': map['hospitalName'] ?? '',
             'units': map['units'] ?? '',
             'note': map['note'] ?? '',
@@ -644,7 +665,7 @@ class _UrgentRequestCardWithProfileState
 }
 
 // ─────────────────────────────────────────────
-// Urgent Request Card UI
+// Urgent Card UI
 // ─────────────────────────────────────────────
 class _UrgentCardUI extends StatelessWidget {
   final String bloodGroup;
@@ -671,27 +692,27 @@ class _UrgentCardUI extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
     final bool hasPhone = phone.trim().isNotEmpty;
 
-    // 🟢 Safe Image Helper usage for Avatar
     final imageProvider = ProfileImageHelper.resolve(savedImage: imageStr);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(width * 0.03),
         child: Container(
           padding: EdgeInsets.all(width * 0.035),
           decoration: BoxDecoration(
             color: AppColors.backgroundWhite,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(width * 0.03),
             border: Border.all(color: AppColors.borderGrey),
           ),
           child: Row(
             children: [
-              // 🟢 PROFILE PICTURE (Replaced Water Drop)
               CircleAvatar(
                 radius: width * 0.06,
                 backgroundColor: AppColors.lightRed,
@@ -713,36 +734,34 @@ class _UrgentCardUI extends StatelessWidget {
                             ))
                     : null,
               ),
-
               SizedBox(width: width * 0.035),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       '$bloodGroup Blood Required',
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontSize: width * 0.036,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: height * 0.003),
                     Text(
                       hospital,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: TextStyle(
+                        fontSize: width * 0.031,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: height * 0.003),
                     Text(
                       requester.isNotEmpty
                           ? '$requester · $distance'
                           : distance,
-                      style: const TextStyle(
-                        fontSize: 11,
+                      style: TextStyle(
+                        fontSize: width * 0.028,
                         color: AppColors.textSecondary,
                       ),
                       maxLines: 1,
@@ -751,31 +770,28 @@ class _UrgentCardUI extends StatelessWidget {
                   ],
                 ),
               ),
-
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.025,
+                      vertical: height * 0.005,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.urgentBg,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(width * 0.015),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Urgent',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: width * 0.028,
                         fontWeight: FontWeight.bold,
                         color: AppColors.urgentText,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-
-                  // 📞 CALL BUTTON
+                  SizedBox(height: height * 0.01),
                   GestureDetector(
                     onTap: () {
                       if (hasPhone) {
@@ -791,7 +807,7 @@ class _UrgentCardUI extends StatelessWidget {
                       }
                     },
                     child: Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: EdgeInsets.all(width * 0.02),
                       decoration: BoxDecoration(
                         color: hasPhone
                             ? AppColors.backgroundWhite
@@ -800,7 +816,7 @@ class _UrgentCardUI extends StatelessWidget {
                       ),
                       child: Icon(
                         Icons.phone_rounded,
-                        size: 18,
+                        size: width * 0.045,
                         color: hasPhone
                             ? AppColors.primaryRed
                             : AppColors.textSecondary,

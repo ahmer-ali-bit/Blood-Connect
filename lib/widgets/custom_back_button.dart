@@ -1,4 +1,4 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 
 class CustomBackButton extends StatelessWidget {
@@ -6,11 +6,13 @@ class CustomBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = Responsive.mobileSize(context).width;
+
     return GestureDetector(
       onTap: () {
         Navigator.pop(context);
       },
-      child: Icon(Icons.arrow_back_outlined),
+      child: Icon(Icons.arrow_back_outlined, size: width * 0.06),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/request/request_provider.dart';
 import 'package:blood_connect/screens/main%20wrapper/blood%20requests/create_request.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -21,19 +22,25 @@ class _BloodRequestsView extends StatelessWidget {
   // 🟢 CONFIRM CANCEL DIALOG
   // ─────────────────────────────────────────────
   void _confirmCancel(BuildContext context, String requestId) {
+    final width = Responsive.mobileSize(context).width;
+
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(width * 0.04),
           ),
-          title: const Text(
+          title: Text(
             'Cancel Request?',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: width * 0.045,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          content: const Text(
+          content: Text(
             'This request will be removed from open lists. You can create a new one anytime.',
+            style: TextStyle(fontSize: width * 0.033),
           ),
           actions: [
             TextButton(
@@ -67,8 +74,9 @@ class _BloodRequestsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = context.watch<RequestsProvider>();
     final requests = provider.filteredRequests;
 
@@ -98,10 +106,10 @@ class _BloodRequestsView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'My Requests',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: width * 0.055,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -119,12 +127,12 @@ class _BloodRequestsView extends StatelessWidget {
               SizedBox(height: height * 0.008),
 
               // Subtitle
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'All blood requests created by you',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: width * 0.033,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -182,17 +190,11 @@ class _BloodRequestsView extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(color: Colors.red),
                               ),
-                              const SizedBox(height: 12),
-                              ElevatedButton(
+                              SizedBox(height: height * 0.015),
+                              TextButton(
                                 onPressed: () =>
                                     context.read<RequestsProvider>().retry(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryRed,
-                                ),
-                                child: const Text(
-                                  'Retry',
-                                  style: TextStyle(color: Colors.white),
-                                ),
+                                child: const Text('Retry'),
                               ),
                             ],
                           ),
@@ -201,30 +203,30 @@ class _BloodRequestsView extends StatelessWidget {
                     : requests.isEmpty
                     ? Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(width * 0.06),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            children: const [
+                            children: [
                               Icon(
                                 Icons.inbox_outlined,
-                                size: 60,
+                                size: width * 0.15,
                                 color: AppColors.textHint,
                               ),
-                              SizedBox(height: 12),
+                              SizedBox(height: height * 0.015),
                               Text(
                                 'No requests yet',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: width * 0.04,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
-                              SizedBox(height: 6),
+                              SizedBox(height: height * 0.008),
                               Text(
                                 'Tap + to create your first blood request.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: width * 0.033,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
@@ -279,6 +281,10 @@ class _FilterTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
+
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -286,18 +292,18 @@ class _FilterTab extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: width * 0.035,
               fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
               color: isActive ? AppColors.primaryRed : AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: height * 0.01),
           Container(
-            height: 3,
-            width: 40,
+            height: height * 0.004,
+            width: width * 0.1,
             decoration: BoxDecoration(
               color: isActive ? AppColors.primaryRed : Colors.transparent,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(width * 0.005),
             ),
           ),
         ],
@@ -328,7 +334,9 @@ class _RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     return GestureDetector(
       onTap: onTap,
@@ -336,7 +344,7 @@ class _RequestCard extends StatelessWidget {
         padding: EdgeInsets.all(width * 0.035),
         decoration: BoxDecoration(
           color: AppColors.backgroundWhite,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(width * 0.03),
           border: Border.all(color: AppColors.borderGrey),
         ),
         child: Row(
@@ -350,10 +358,10 @@ class _RequestCard extends StatelessWidget {
                 color: AppColors.lightRed,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.water_drop,
                 color: AppColors.primaryRed,
-                size: 24,
+                size: width * 0.06,
               ),
             ),
             SizedBox(width: width * 0.035),
@@ -365,25 +373,25 @@ class _RequestCard extends StatelessWidget {
                 children: [
                   Text(
                     '$bloodGroup Blood Required',
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: TextStyle(
+                      fontSize: width * 0.038,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: height * 0.004),
                   Text(
                     hospital,
-                    style: const TextStyle(
-                      fontSize: 13,
+                    style: TextStyle(
+                      fontSize: width * 0.033,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: height * 0.003),
                   Text(
                     distance,
-                    style: const TextStyle(
-                      fontSize: 12,
+                    style: TextStyle(
+                      fontSize: width * 0.03,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -396,20 +404,20 @@ class _RequestCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.025,
+                    vertical: height * 0.005,
                   ),
                   decoration: BoxDecoration(
                     color: isUrgent
                         ? AppColors.urgentBg
                         : AppColors.availableBg,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(width * 0.015),
                   ),
                   child: Text(
                     isUrgent ? 'Urgent' : 'Normal',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: width * 0.028,
                       fontWeight: FontWeight.bold,
                       color: isUrgent
                           ? AppColors.urgentText
@@ -419,35 +427,35 @@ class _RequestCard extends StatelessWidget {
                 ),
 
                 if (onCancel != null) ...[
-                  const SizedBox(height: 10),
+                  SizedBox(height: height * 0.01),
                   InkWell(
                     onTap: onCancel,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(width * 0.02),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.03,
+                        vertical: height * 0.008,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.lightRed,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(width * 0.02),
                         border: Border.all(
                           color: AppColors.primaryRed.withValues(alpha: 0.3),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.close_rounded,
-                            size: 14,
+                            size: width * 0.035,
                             color: AppColors.primaryRed,
                           ),
-                          SizedBox(width: 4),
+                          SizedBox(width: width * 0.01),
                           Text(
                             'Cancel',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: width * 0.03,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primaryRed,
                             ),

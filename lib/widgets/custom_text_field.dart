@@ -1,3 +1,4 @@
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
@@ -51,8 +52,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double screenHeight = MediaQuery.of(context).size.height;
+    final size = Responsive.mobileSize(context);
+    final double screenWidth = size.width;
+    final double screenHeight = size.height;
 
     final double borderRadius = screenWidth * 0.03; // ~12
     final double fontSize = screenWidth * 0.038; // ~14-15
@@ -106,7 +108,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         // Suffix: Password eye OR custom widget
         suffixIcon: widget.isPassword
             ? IconButton(
-                splashRadius: 20,
+                splashRadius: screenWidth * 0.05,
                 icon: Icon(
                   _obscureText
                       ? Icons.visibility_off_outlined

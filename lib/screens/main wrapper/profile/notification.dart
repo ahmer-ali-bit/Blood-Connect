@@ -1,5 +1,6 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/profile/notification_and%20_settingprovider.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:blood_connect/widgets/custom_primary_button.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +23,18 @@ class _NotificationSettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = context.watch<NotificationSettingsProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SafeArea(
-        child: Column(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+          child: SafeArea(
+            child: Column(
           children: [
             // ── Header ──
             Padding(
@@ -39,17 +44,17 @@ class _NotificationSettingsView extends StatelessWidget {
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  CustomBackButton(),
+                children: [
+                  const CustomBackButton(),
                   Text(
                     'Notification Settings',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: width * 0.048,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  SizedBox(width: 40),
+                  SizedBox(width: width * 0.1),
                 ],
               ),
             ),
@@ -195,15 +200,15 @@ class _NotificationSettingsView extends StatelessWidget {
                       padding: EdgeInsets.all(width * 0.035),
                       decoration: BoxDecoration(
                         color: AppColors.lightRed.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(width * 0.03),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.info_outline,
                             color: AppColors.primaryRed,
-                            size: 20,
+                            size: width * 0.05,
                           ),
                           SizedBox(width: width * 0.025),
                           Expanded(
@@ -240,7 +245,9 @@ class _NotificationSettingsView extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _divider(double width) {
@@ -263,11 +270,13 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = Responsive.mobileSize(context).width;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.backgroundWhite,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(width * 0.035),
         border: Border.all(color: AppColors.borderGrey),
       ),
       child: Column(children: children),
@@ -295,8 +304,9 @@ class _ToggleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     final titleColor = enabled
         ? AppColors.textPrimary
@@ -319,9 +329,9 @@ class _ToggleTile extends StatelessWidget {
                 color: AppColors.lightRed.withValues(
                   alpha: enabled ? 0.7 : 0.35,
                 ),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(width * 0.025),
               ),
-              child: Icon(icon, color: iconColor, size: 20),
+              child: Icon(icon, color: iconColor, size: width * 0.05),
             ),
             SizedBox(width: width * 0.03),
             Expanded(
@@ -350,7 +360,7 @@ class _ToggleTile extends StatelessWidget {
             Switch.adaptive(
               value: value,
               onChanged: enabled ? onChanged : null,
-              activeColor: AppColors.primaryRed,
+              activeThumbColor: AppColors.primaryRed,
               activeTrackColor: AppColors.primaryRed.withValues(alpha: 0.35),
             ),
           ],

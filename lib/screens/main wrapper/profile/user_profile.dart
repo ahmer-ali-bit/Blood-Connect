@@ -4,6 +4,7 @@ import 'package:blood_connect/providers/profile/profile_provider.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/donation_history.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/edit_profile.dart';
 import 'package:blood_connect/utils/profile_image_helper.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:blood_connect/widgets/custom_primary_button.dart';
 import 'package:flutter/material.dart';
@@ -16,12 +17,16 @@ class UserProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SafeArea(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+          child: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -34,10 +39,10 @@ class UserProfileScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const CustomBackButton(),
-                  const Text(
+                  Text(
                     'My Profile',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: width * 0.048,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -89,16 +94,16 @@ class UserProfileScreen extends StatelessWidget {
               SizedBox(height: height * 0.006),
               Text(
                 user['email'] ?? 'user@email.com',
-                style: const TextStyle(
-                  fontSize: 13,
+                style: TextStyle(
+                  fontSize: width * 0.033,
                   color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: height * 0.004),
               Text(
                 user['phone'] ?? '+92 300 0000000',
-                style: const TextStyle(
-                  fontSize: 13,
+                style: TextStyle(
+                  fontSize: width * 0.033,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -113,14 +118,14 @@ class UserProfileScreen extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.lightRed,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(width * 0.05),
                 ),
                 child: Text(
                   '${user['bloodGroup'] ?? 'O+'} Positive',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primaryRed,
                     fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                    fontSize: width * 0.033,
                   ),
                 ),
               ),
@@ -196,7 +201,9 @@ class UserProfileScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 
@@ -217,21 +224,22 @@ class _InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     return Container(
       margin: EdgeInsets.only(bottom: height * 0.012),
       decoration: BoxDecoration(
         color: AppColors.backgroundWhite,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(color: AppColors.borderGrey),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(width * 0.03),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: width * 0.035,
@@ -239,12 +247,12 @@ class _InfoTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, color: AppColors.primaryRed, size: 22),
+                Icon(icon, color: AppColors.primaryRed, size: width * 0.055),
                 SizedBox(width: width * 0.035),
                 Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: TextStyle(
+                    fontSize: width * 0.035,
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -253,8 +261,8 @@ class _InfoTile extends StatelessWidget {
                   child: Text(
                     value,
                     textAlign: TextAlign.end,
-                    style: const TextStyle(
-                      fontSize: 14,
+                    style: TextStyle(
+                      fontSize: width * 0.035,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -262,9 +270,9 @@ class _InfoTile extends StatelessWidget {
                 ),
                 if (showArrow) ...[
                   SizedBox(width: width * 0.02),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_ios_rounded,
-                    size: 14,
+                    size: width * 0.035,
                     color: AppColors.textSecondary,
                   ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/profile/profile_provider.dart';
 import 'package:blood_connect/utils/profile_image_helper.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:blood_connect/widgets/custom_primary_button.dart';
 import 'package:blood_connect/widgets/custom_text_field.dart';
@@ -21,25 +22,28 @@ class _EditProfileView extends StatelessWidget {
 
   void _showImageOptions(BuildContext context) {
     final provider = context.read<ProfileProvider>();
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(width * 0.04)),
       ),
       builder: (_) {
         return SafeArea(
           child: Wrap(
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 16, bottom: 8),
+                padding: EdgeInsets.only(top: height * 0.02, bottom: height * 0.01),
                 child: Center(
                   child: Container(
-                    width: 40,
-                    height: 4,
+                    width: width * 0.1,
+                    height: height * 0.005,
                     decoration: BoxDecoration(
                       color: AppColors.borderGrey,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(width * 0.005),
                     ),
                   ),
                 ),
@@ -80,7 +84,7 @@ class _EditProfileView extends StatelessWidget {
                     provider.removeProfileImage();
                   },
                 ),
-              const SizedBox(height: 10),
+              SizedBox(height: height * 0.04),
             ],
           ),
         );
@@ -90,13 +94,17 @@ class _EditProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = context.watch<ProfileProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SafeArea(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+          child: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -110,17 +118,17 @@ class _EditProfileView extends StatelessWidget {
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    CustomBackButton(),
+                  children: [
+                    const CustomBackButton(),
                     Text(
                       'Edit Profile',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: width * 0.048,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(width: 40),
+                    SizedBox(width: width * 0.1),
                   ],
                 ),
 
@@ -157,17 +165,17 @@ class _EditProfileView extends StatelessWidget {
                         right: -4,
                         child: InkWell(
                           onTap: () => _showImageOptions(context),
-                          borderRadius: BorderRadius.circular(50),
+                          borderRadius: BorderRadius.circular(width * 0.1),
                           child: Container(
-                            padding: const EdgeInsets.all(6),
+                            padding: EdgeInsets.all(width * 0.015),
                             decoration: BoxDecoration(
                               color: AppColors.primaryRed,
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.camera_alt_rounded,
-                              size: 14,
+                              size: width * 0.035,
                               color: Colors.white,
                             ),
                           ),
@@ -290,15 +298,15 @@ class _EditProfileView extends StatelessWidget {
                     filled: true,
                     fillColor: AppColors.backgroundWhite,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.borderGrey),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.borderGrey),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.primaryRed),
                     ),
                   ),
@@ -343,15 +351,15 @@ class _EditProfileView extends StatelessWidget {
                     filled: true,
                     fillColor: AppColors.backgroundWhite,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.borderGrey),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.borderGrey),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(width * 0.03),
                       borderSide: const BorderSide(color: AppColors.primaryRed),
                     ),
                   ),
@@ -399,6 +407,8 @@ class _EditProfileView extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

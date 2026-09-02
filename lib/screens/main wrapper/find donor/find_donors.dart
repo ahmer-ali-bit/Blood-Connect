@@ -3,6 +3,7 @@ import 'package:blood_connect/providers/request/others_requests_provider.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/donor_profile.dart';
 import 'package:blood_connect/services/auth_services.dart';
 import 'package:blood_connect/utils/profile_image_helper.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/utils/url_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -79,8 +80,9 @@ class _FindDonorsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = context.watch<OthersRequestsProvider>();
     final list = provider.filteredRequests;
 
@@ -93,18 +95,18 @@ class _FindDonorsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: height * 0.018),
-              const Text(
+              Text(
                 'Find Donors',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: width * 0.055,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
               SizedBox(height: height * 0.008),
-              const Text(
+              Text(
                 'Help others — open blood requests near you',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: width * 0.033, color: AppColors.textSecondary),
               ),
               SizedBox(height: height * 0.02),
 
@@ -149,7 +151,7 @@ class _FindDonorsView extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: const TextStyle(color: Colors.red),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: height * 0.015),
                             TextButton(
                               onPressed: () => context
                                   .read<OthersRequestsProvider>()
@@ -276,13 +278,20 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: width * 0.035,
+          vertical: height * 0.01,
+        ),
         decoration: BoxDecoration(
           color: selected ? AppColors.primaryRed : AppColors.backgroundWhite,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(width * 0.05),
           border: Border.all(
             color: selected ? AppColors.primaryRed : AppColors.borderGrey,
           ),
@@ -290,7 +299,7 @@ class _Chip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: width * 0.033,
             fontWeight: FontWeight.w600,
             color: selected ? Colors.white : AppColors.textPrimary,
           ),
@@ -328,7 +337,9 @@ class _RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
     final bool hasPhone = phone.isNotEmpty;
 
     // 🟢 Other user's profile picture
@@ -338,12 +349,12 @@ class _RequestCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(width * 0.03),
         child: Container(
           padding: EdgeInsets.all(width * 0.035),
           decoration: BoxDecoration(
             color: AppColors.backgroundWhite,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(width * 0.03),
             border: Border.all(color: AppColors.borderGrey),
           ),
           child: Row(
@@ -377,27 +388,27 @@ class _RequestCard extends StatelessWidget {
                   children: [
                     Text(
                       '$bloodGroup Blood Required',
-                      style: const TextStyle(
-                        fontSize: 15,
+                      style: TextStyle(
+                        fontSize: width * 0.038,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: height * 0.003),
                     Text(
                       hospital,
-                      style: const TextStyle(
-                        fontSize: 13,
+                      style: TextStyle(
+                        fontSize: width * 0.033,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: height * 0.003),
                     Text(
                       requester.isNotEmpty
                           ? '$requester · $subtitle'
                           : subtitle,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: TextStyle(
+                        fontSize: width * 0.03,
                         color: AppColors.textSecondary,
                       ),
                       maxLines: 1,
@@ -409,20 +420,20 @@ class _RequestCard extends StatelessWidget {
               Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.025,
+                      vertical: height * 0.005,
                     ),
                     decoration: BoxDecoration(
                       color: isUrgent
                           ? AppColors.urgentBg
                           : AppColors.availableBg,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(width * 0.015),
                     ),
                     child: Text(
                       isUrgent ? 'Urgent' : 'Normal',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: width * 0.028,
                         fontWeight: FontWeight.bold,
                         color: isUrgent
                             ? AppColors.urgentText
@@ -430,7 +441,7 @@ class _RequestCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: height * 0.01),
                   GestureDetector(
                     onTap: () {
                       if (hasPhone) {
@@ -446,7 +457,7 @@ class _RequestCard extends StatelessWidget {
                       }
                     },
                     child: Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: EdgeInsets.all(width * 0.025),
                       decoration: BoxDecoration(
                         color: hasPhone
                             ? AppColors.lightRed
@@ -455,7 +466,7 @@ class _RequestCard extends StatelessWidget {
                       ),
                       child: Icon(
                         Icons.phone_rounded,
-                        size: 20,
+                        size: width * 0.05,
                         color: hasPhone
                             ? AppColors.primaryRed
                             : AppColors.textSecondary,

@@ -3,10 +3,10 @@ import 'package:blood_connect/providers/profile/profile_provider.dart';
 import 'package:blood_connect/screens/auth/login.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/app_info_pages.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/donation_history.dart';
-import 'package:blood_connect/screens/main%20wrapper/profile/edit_profile.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/notification.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/user_profile.dart';
 import 'package:blood_connect/utils/profile_image_helper.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -25,8 +25,9 @@ class _ProfileSettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     final provider = context.watch<ProfileProvider>();
     final user = provider.userData;
@@ -42,10 +43,10 @@ class _ProfileSettingsView extends StatelessWidget {
               SizedBox(height: height * 0.02),
 
               // ── Title ──
-              const Text(
+              Text(
                 'Profile & Settings',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: width * 0.05,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
@@ -55,7 +56,7 @@ class _ProfileSettingsView extends StatelessWidget {
 
               // ── User header → My Profile ──
               InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(width * 0.04),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -68,7 +69,6 @@ class _ProfileSettingsView extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: height * 0.008),
                   child: Row(
                     children: [
-                      // 🟢 Safe avatar (File / Network / Asset / Base64)
                       Consumer<ProfileProvider>(
                         builder: (context, profileProvider, child) {
                           final imageProvider = ProfileImageHelper.resolve(
@@ -109,10 +109,10 @@ class _ProfileSettingsView extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: height * 0.004),
-                            const Text(
+                            Text(
                               'View Profile',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: width * 0.033,
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -121,9 +121,9 @@ class _ProfileSettingsView extends StatelessWidget {
                         ),
                       ),
 
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios_rounded,
-                        size: 16,
+                        size: width * 0.04,
                         color: AppColors.textSecondary,
                       ),
                     ],
@@ -148,19 +148,6 @@ class _ProfileSettingsView extends StatelessWidget {
                 ),
               ),
               SizedBox(height: height * 0.008),
-
-              _SettingsTile(
-                icon: Icons.person_outline_rounded,
-                title: 'Personal Information',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const EditProfileScreen(),
-                    ),
-                  );
-                },
-              ),
 
               _SettingsTile(
                 icon: Icons.history_rounded,
@@ -265,10 +252,10 @@ class _ProfileSettingsView extends StatelessWidget {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: () => _showLogoutDialog(context),
-                  child: const Text(
+                  child: Text(
                     'Logout',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: width * 0.042,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryRed,
                     ),
@@ -285,18 +272,26 @@ class _ProfileSettingsView extends StatelessWidget {
   }
 
   void _showLogoutDialog(BuildContext context) {
+    final width = Responsive.mobileSize(context).width;
+
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(width * 0.04),
           ),
-          title: const Text(
+          title: Text(
             'Logout',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: width * 0.045,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          content: const Text('Are you sure you want to logout?'),
+          content: Text(
+            'Are you sure you want to logout?',
+            style: TextStyle(fontSize: width * 0.035),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -351,14 +346,15 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(width * 0.03),
         child: Padding(
           padding: EdgeInsets.symmetric(
             vertical: height * 0.018,
@@ -366,7 +362,7 @@ class _SettingsTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.textSecondary, size: 24),
+              Icon(icon, color: AppColors.textSecondary, size: width * 0.06),
               SizedBox(width: width * 0.04),
               Expanded(
                 child: Text(
@@ -378,9 +374,9 @@ class _SettingsTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
-                size: 16,
+                size: width * 0.04,
                 color: AppColors.textSecondary,
               ),
             ],
