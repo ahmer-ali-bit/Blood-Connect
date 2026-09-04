@@ -1,10 +1,10 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/main%20wrapper/main_wrapper_provider.dart';
-import 'package:blood_connect/screens/main%20wrapper/blood%20requests/blood_request.dart';
 import 'package:blood_connect/screens/main%20wrapper/community/community.dart';
 import 'package:blood_connect/screens/main%20wrapper/find%20donor/find_donors.dart';
 import 'package:blood_connect/screens/main%20wrapper/home/home.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/profile_and_setting.dart';
+import 'package:blood_connect/screens/main%20wrapper/patient/patient_requests.dart';
 import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -27,7 +27,7 @@ class _MainWrapperView extends StatelessWidget {
   static const List<Widget> _screens = [
     HomeScreen(),
     FindDonorsScreen(),
-    BloodRequestsScreen(),
+    PatientScreen(), // ✅ Replaced BloodRequestsScreen with PatientScreen
     CommunityScreen(),
     ProfileSettingsScreen(),
   ];
@@ -102,8 +102,8 @@ class _CustomBottomBar extends StatelessWidget {
                 onTap: () => onTap(1),
               ),
               _NavItem(
-                icon: Icons.opacity_outlined,
-                label: 'Requests',
+                icon: Icons.medical_services_rounded, // ✅ Patient icon
+                label: 'Patient', // ✅ Renamed
                 isActive: currentIndex == 2,
                 onTap: () => onTap(2),
               ),

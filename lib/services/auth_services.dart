@@ -10,13 +10,78 @@ class AuthServices {
   static User? get currentUser => _auth.currentUser;
   static Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  static Future<UserCredential> signUp({
-    required String name,
+  // ─────────────────────────────────────────────
+  // 🔑 ROLE MANAGEMENT
+  // ─────────────────────────────────────────────
+  static Future<String> getCurrentUserRole() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return 'user';
+
+      final doc = await _firestore.collection('users').doc(user.uid).get();
+      if (doc.exists) {
+        return doc.data()?['role']?.toString() ?? 'user';
+      }
+      return 'user';
+    } catch (e) {
+      debugPrint('getCurrentUserRole error: $e');
+      return 'user';
+    }
+  }
+
+  static bool isAdminOrVolunteer(String role) {
+    return role == 'admin' || role == 'volunteer';
+  }
+
+  // ─────────────────────────────────────────────
+  // ✉️ EMAIL VERIFICATION HELPERS
+  // ─────────────────────────────────────────────
+
+  static Future<void> sendVerificationEmail() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) throw 'No user logged in.';
+      if (user.emailVerified) return;
+
+      await user.sendEmailVerification();
+      debugPrint('Verification email sent to ${user.email}');
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'too-many-requests') {
+        throw 'Too many requests. Please wait before trying again.';
+      }
+      throw 'Failed to send verification email. Please try again.';
+    } catch (e) {
+      throw 'Failed to send verification email.';
+    }
+  }
+
+  static Future<bool> checkEmailVerified() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return false;
+
+      await user.reload();
+      final freshUser = _auth.currentUser;
+      return freshUser?.emailVerified ?? false;
+    } catch (e) {
+      debugPrint('checkEmailVerified error: $e');
+      return false;
+    }
+  }
+
+  static String? getCurrentUserEmail() {
+    return _auth.currentUser?.email;
+  }
+
+  // ─────────────────────────────────────────────
+  // 📝 STEP 1: CREATE AUTH USER ONLY (No Firestore Yet)
+  // Sirf Firebase Auth account create karega, Firestore mein data
+  // baad mein tab save hoga jab email verify ho jaye.
+  // ─────────────────────────────────────────────
+  static Future<UserCredential> createAuthUserOnly({
     required String email,
     required String password,
-    String? phone,
-    String? bloodGroup,
-    String? location,
+    required String name,
   }) async {
     try {
       final UserCredential userCredential = await _auth
@@ -25,27 +90,7 @@ class AuthServices {
             password: password.trim(),
           );
 
-      final String uid = userCredential.user!.uid;
-
       await userCredential.user!.updateDisplayName(name.trim());
-
-      await _firestore.collection('users').doc(uid).set({
-        'uid': uid,
-        'name': name.trim(),
-        'email': email.trim(),
-        'phone': phone?.trim() ?? '',
-        'bloodGroup': bloodGroup ?? 'O+',
-        'location': location?.trim() ?? '',
-        'age': '18',
-        'gender': 'Not specified',
-        'lastDonation': 'Never',
-        'totalDonations': '0 Times',
-        'donorSince': DateTime.now().year.toString(),
-        'image': '',
-        'isAvailableAsDonor': true,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
       return userCredential;
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
@@ -54,6 +99,69 @@ class AuthServices {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // 📝 STEP 2: SAVE FULL PROFILE TO FIRESTORE
+  // Yeh sirf tab call hoga jab email verified ho.
+  // ─────────────────────────────────────────────
+  static Future<void> saveUserProfileToFirestore({
+    required String name,
+    required String email,
+    String? phone,
+    String? bloodGroup,
+    String? location,
+  }) async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) throw 'No user session found.';
+
+      await _firestore.collection('users').doc(user.uid).set({
+        'uid': user.uid,
+        'name': name.trim(),
+        'email': email.trim(),
+        'phone': phone?.trim() ?? '',
+        'bloodGroup': bloodGroup ?? 'O+',
+        'location': location?.trim() ?? '',
+        'role': 'user',
+        'age': '18',
+        'gender': 'Not specified',
+        'lastDonation': 'Never',
+        'totalDonations': '0 Times',
+        'donorSince': DateTime.now().year.toString(),
+        'image': '',
+        'isAvailableAsDonor': true,
+        'emailVerified': true,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      debugPrint('User profile saved to Firestore successfully');
+    } catch (e) {
+      debugPrint('saveUserProfileToFirestore error: $e');
+      throw 'Failed to save profile. Please try again.';
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // 🗑️ DELETE UNVERIFIED USER (Cleanup)
+  // Agar user verify na kare aur Sign Up par wapis jaye
+  // to Firebase Auth se account delete karke clean karna.
+  // ─────────────────────────────────────────────
+  static Future<void> deleteUnverifiedUser() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return;
+
+      if (!user.emailVerified) {
+        await user.delete();
+        debugPrint('Unverified user deleted from Firebase Auth');
+      }
+    } catch (e) {
+      debugPrint('deleteUnverifiedUser error: $e');
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // 🔑 LOGIN
+  // ─────────────────────────────────────────────
   static Future<UserCredential> login({
     required String email,
     required String password,
@@ -70,6 +178,9 @@ class AuthServices {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // 📧 PASSWORD RESET
+  // ─────────────────────────────────────────────
   static Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
@@ -80,16 +191,15 @@ class AuthServices {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // 👤 FETCH USER DATA
+  // ─────────────────────────────────────────────
   static Future<Map<String, dynamic>?> getUserData([String? uid]) async {
     try {
       final String userUid = uid ?? _auth.currentUser?.uid ?? '';
       if (userUid.isEmpty) return null;
 
-      final DocumentSnapshot doc = await _firestore
-          .collection('users')
-          .doc(userUid)
-          .get();
-
+      final doc = await _firestore.collection('users').doc(userUid).get();
       if (doc.exists) {
         return doc.data() as Map<String, dynamic>;
       }
@@ -100,15 +210,15 @@ class AuthServices {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // 🌐 GOOGLE SIGN IN (Direct save because Google emails are pre-verified)
+  // ─────────────────────────────────────────────
   static Future<UserCredential?> signInWithGoogle() async {
     try {
       final GoogleSignIn googleSignIn = GoogleSignIn();
-
       final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
-      if (googleUser == null) {
-        return null;
-      }
+      if (googleUser == null) return null;
 
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
@@ -128,6 +238,7 @@ class AuthServices {
         final docSnapshot = await docRef.get();
 
         if (!docSnapshot.exists) {
+          // Google user hai to already verified hai — direct save
           await docRef.set({
             'uid': user.uid,
             'name': user.displayName ?? 'Blood Donor',
@@ -135,6 +246,7 @@ class AuthServices {
             'phone': user.phoneNumber ?? '',
             'bloodGroup': 'O+',
             'location': '',
+            'role': 'user',
             'age': '18',
             'gender': 'Not specified',
             'lastDonation': 'Never',
@@ -142,6 +254,7 @@ class AuthServices {
             'donorSince': DateTime.now().year.toString(),
             'image': user.photoURL ?? '',
             'isAvailableAsDonor': true,
+            'emailVerified': true,
             'createdAt': FieldValue.serverTimestamp(),
           });
         }
@@ -156,6 +269,9 @@ class AuthServices {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // 🚪 LOGOUT
+  // ─────────────────────────────────────────────
   static Future<void> logout() async {
     try {
       await GoogleSignIn().signOut();
@@ -163,6 +279,9 @@ class AuthServices {
     await _auth.signOut();
   }
 
+  // ─────────────────────────────────────────────
+  // ⚠️ ERROR HANDLING
+  // ─────────────────────────────────────────────
   static String _handleAuthException(dynamic e) {
     if (e is FirebaseAuthException) {
       switch (e.code) {
@@ -195,7 +314,6 @@ class AuthServices {
       }
     }
 
-    // Fallback: handle PlatformException / string errors
     final String msg = e.toString().toLowerCase();
 
     if (msg.contains('email_already_in_use') ||

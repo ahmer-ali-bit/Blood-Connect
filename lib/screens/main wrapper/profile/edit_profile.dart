@@ -20,6 +20,7 @@ class EditProfileScreen extends StatelessWidget {
 class _EditProfileView extends StatelessWidget {
   const _EditProfileView();
 
+  // ✅ Updated: Now passes context to provider methods
   void _showImageOptions(BuildContext context) {
     final provider = context.read<ProfileProvider>();
     final size = Responsive.mobileSize(context);
@@ -31,7 +32,7 @@ class _EditProfileView extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(width * 0.04)),
       ),
-      builder: (_) {
+      builder: (bottomSheetContext) {
         return SafeArea(
           child: Wrap(
             children: [
@@ -58,8 +59,8 @@ class _EditProfileView extends StatelessWidget {
                 ),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
-                  Navigator.pop(context);
-                  provider.pickFromGallery();
+                  Navigator.pop(bottomSheetContext);
+                  provider.pickFromGallery(context); // ✅ Context passed
                 },
               ),
               ListTile(
@@ -69,8 +70,8 @@ class _EditProfileView extends StatelessWidget {
                 ),
                 title: const Text('Take Photo'),
                 onTap: () {
-                  Navigator.pop(context);
-                  provider.pickFromCamera();
+                  Navigator.pop(bottomSheetContext);
+                  provider.pickFromCamera(context); // ✅ Context passed
                 },
               ),
               if (provider.profileImage != null ||
@@ -83,8 +84,8 @@ class _EditProfileView extends StatelessWidget {
                     style: TextStyle(color: Colors.red),
                   ),
                   onTap: () {
-                    Navigator.pop(context);
-                    provider.removeProfileImage();
+                    Navigator.pop(bottomSheetContext);
+                    provider.removeProfileImage(context); // ✅ Context passed
                   },
                 ),
               SizedBox(height: height * 0.04),
@@ -116,6 +117,7 @@ class _EditProfileView extends StatelessWidget {
               children: [
                 SizedBox(height: height * 0.01),
 
+                // ── Header ──
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -134,18 +136,22 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.03),
 
+                // ══════════════════════════════════════════════
+                // 📸 PROFILE AVATAR (With Loader Overlay)
+                // ══════════════════════════════════════════════
                 Center(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Consumer<ProfileProvider>(
-                        builder: (context, p, _) {
-                          final imageProvider = ProfileImageHelper.resolve(
-                            localFile: p.profileImage,
-                            savedImage: p.userData['image'],
-                          );
+                  child: Consumer<ProfileProvider>(
+                    builder: (context, p, _) {
+                      final imageProvider = ProfileImageHelper.resolve(
+                        localFile: p.profileImage,
+                        savedImage: p.userData['image'],
+                      );
 
-                          return CircleAvatar(
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // ── Avatar ──
+                          CircleAvatar(
                             radius: width * 0.12,
                             backgroundColor: AppColors.lightRed,
                             backgroundImage: imageProvider,
@@ -156,36 +162,83 @@ class _EditProfileView extends StatelessWidget {
                                     color: AppColors.primaryRed,
                                   )
                                 : null,
-                          );
-                        },
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: -4,
-                        child: InkWell(
-                          onTap: () => _showImageOptions(context),
-                          borderRadius: BorderRadius.circular(width * 0.1),
-                          child: Container(
-                            padding: EdgeInsets.all(width * 0.015),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryRed,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                          ),
+
+                          // ── Loader Overlay (When image uploading) ──
+                          if (p.isImageUploading)
+                            Container(
+                              width: width * 0.24,
+                              height: width * 0.24,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.5),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: SizedBox(
+                                  width: width * 0.08,
+                                  height: width * 0.08,
+                                  child: const CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 3,
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: Icon(
-                              Icons.camera_alt_rounded,
-                              size: width * 0.035,
-                              color: Colors.white,
+
+                          // ── Camera Edit Button (Disabled during upload) ──
+                          Positioned(
+                            bottom: 0,
+                            right: -4,
+                            child: InkWell(
+                              onTap: p.isImageUploading
+                                  ? null
+                                  : () => _showImageOptions(context),
+                              borderRadius: BorderRadius.circular(width * 0.1),
+                              child: Container(
+                                padding: EdgeInsets.all(width * 0.015),
+                                decoration: BoxDecoration(
+                                  color: p.isImageUploading
+                                      ? AppColors.textSecondary
+                                      : AppColors.primaryRed,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: width * 0.035,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 ),
 
-                SizedBox(height: height * 0.04),
+                SizedBox(height: height * 0.012),
 
+                // ── Uploading Text Feedback ──
+                if (provider.isImageUploading)
+                  Center(
+                    child: Text(
+                      'Uploading your photo...',
+                      style: TextStyle(
+                        fontSize: width * 0.032,
+                        color: AppColors.textSecondary,
+                        fontStyle: FontStyle.italic,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+
+                SizedBox(height: height * 0.03),
+
+                // ── Full Name ──
                 Text(
                   'Full Name',
                   style: TextStyle(
@@ -205,6 +258,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
+                // ── Email ──
                 Text(
                   'Email Address',
                   style: TextStyle(
@@ -225,6 +279,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
+                // ── Phone ──
                 Text(
                   'Phone Number',
                   style: TextStyle(
@@ -245,6 +300,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
+                // ── Age ──
                 Text(
                   'Age',
                   style: TextStyle(
@@ -265,6 +321,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
+                // ── Blood Group ──
                 Text(
                   'Blood Group',
                   style: TextStyle(
@@ -318,6 +375,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
+                // ── Gender ──
                 Text(
                   'Gender',
                   style: TextStyle(
@@ -371,6 +429,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
+                // ── Location ──
                 Text(
                   'Location',
                   style: TextStyle(
@@ -390,6 +449,7 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.04),
 
+                // ── Save Button (Only for text fields) ──
                 CustomPrimaryButton(
                   text: provider.isLoading ? 'Saving...' : 'Save Changes',
                   isLoading: provider.isLoading,

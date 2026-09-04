@@ -1,11 +1,10 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/main%20wrapper/main_wrapper_provider.dart';
+import 'package:blood_connect/providers/patient/patient_provider.dart';
 import 'package:blood_connect/providers/profile/notification_provider.dart';
 import 'package:blood_connect/providers/profile/profile_provider.dart';
-import 'package:blood_connect/providers/request/others_requests_provider.dart';
-import 'package:blood_connect/screens/main%20wrapper/blood%20requests/create_request.dart';
+import 'package:blood_connect/screens/main%20wrapper/blood%20requests/blood_request.dart';
 import 'package:blood_connect/screens/main%20wrapper/home/notification.dart';
-import 'package:blood_connect/screens/main%20wrapper/profile/donor_profile.dart';
 import 'package:blood_connect/services/auth_services.dart';
 import 'package:blood_connect/utils/profile_image_helper.dart';
 import 'package:blood_connect/utils/responsive_helper.dart';
@@ -33,6 +32,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               SizedBox(height: height * 0.015),
 
+              // ── Header (Location + Notifications + Profile Avatar) ──
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -127,6 +127,7 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.03),
 
+              // ── Greetings ──
               Consumer<ProfileProvider>(
                 builder: (context, profileProvider, child) {
                   final username = profileProvider.userData['name'] ?? 'User';
@@ -152,116 +153,199 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.025),
 
-              const _BloodTypeCard(),
+              // ══════════════════════════════════════════════════════
+              // 🔒 ROLE-BASED CONTENT
+              // ══════════════════════════════════════════════════════
+              Consumer<ProfileProvider>(
+                builder: (context, profileProvider, child) {
+                  final role = profileProvider.userData['role'] ?? 'user';
+                  final isAdmin = AuthServices.isAdminOrVolunteer(role);
 
-              SizedBox(height: height * 0.02),
+                  // ═══════════════════════════════════════════════
+                  // 🔴 NORMAL USER LAYOUT
+                  // ═══════════════════════════════════════════════
+                  if (!isAdmin) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Blood Type Status Card
+                        const _BloodTypeCard(),
+                        SizedBox(height: height * 0.02),
 
-              _FeatureCard(
-                icon: Icons.search_rounded,
-                title: 'Find Donors',
-                subtitle: 'Search Blood Donors',
-                onTap: () {
-                  context.read<MainWrapperProvider>().changeTab(1);
-                },
-              ),
+                        // Find Donors Card
+                        _FeatureCard(
+                          icon: Icons.search_rounded,
+                          title: 'Find Donors',
+                          subtitle: 'Search Blood Donors',
+                          onTap: () {
+                            context.read<MainWrapperProvider>().changeTab(1);
+                          },
+                        ),
+                        SizedBox(height: height * 0.015),
 
-              SizedBox(height: height * 0.015),
+                        // Donate Now Card → Blood Requests Tab (Tab 2)
+                        _FeatureCard(
+                          icon: Icons.volunteer_activism_rounded,
+                          title: 'Donate Now',
+                          subtitle: 'Save Lives with Your Donation',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => BloodRequestsScreen(),
+                              ),
+                            );
+                          },
+                        ),
 
-              _FeatureCard(
-                icon: Icons.bloodtype_outlined,
-                title: 'Request Blood',
-                subtitle: 'Request Blood Near You',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CreateRequestScreen(),
-                    ),
+                        // Awareness Card
+                        Padding(
+                          padding: EdgeInsets.only(top: height * 0.03),
+                          child: const _AwarenessCard(),
+                        ),
+                      ],
+                    );
+                  }
+
+                  // ═══════════════════════════════════════════════
+                  // 🔵 ADMIN/VOLUNTEER LAYOUT
+                  // Find Donors + Urgent Patient Requests (with Mark Cleared)
+                  // ═══════════════════════════════════════════════
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Find Donors Card
+                      _FeatureCard(
+                        icon: Icons.search_rounded,
+                        title: 'Find Donors',
+                        subtitle: 'View All Blood Donors Directory',
+                        onTap: () {
+                          context.read<MainWrapperProvider>().changeTab(1);
+                        },
+                      ),
+
+                      SizedBox(height: height * 0.03),
+
+                      // ✅ Urgent Patient Requests (only pending + urgent)
+                      Consumer<PatientProvider>(
+                        builder: (context, patientProvider, child) {
+                          if (patientProvider.isLoading) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: height * 0.03,
+                              ),
+                              child: const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primaryRed,
+                                ),
+                              ),
+                            );
+                          }
+
+                          // ✅ Sirf PENDING + URGENT patient requests filter karo
+                          // Cleared wale automatically hat jayenge kyunki wo pendingRequests mein nahi hongi
+                          final urgentPatients = patientProvider.pendingRequests
+                              .where((r) => r['isUrgent'] == true)
+                              .take(5)
+                              .toList();
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Header Row
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.medical_services_rounded,
+                                        color: AppColors.primaryRed,
+                                        size: width * 0.05,
+                                      ),
+                                      SizedBox(width: width * 0.02),
+                                      Text(
+                                        'Urgent Patient Requests',
+                                        style: TextStyle(
+                                          fontSize: width * 0.042,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      context
+                                          .read<MainWrapperProvider>()
+                                          .changeTab(2);
+                                    },
+                                    child: Text(
+                                      'View All',
+                                      style: TextStyle(
+                                        fontSize: width * 0.033,
+                                        color: AppColors.textSecondary,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: height * 0.015),
+
+                              // Empty State
+                              if (urgentPatients.isEmpty)
+                                Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.all(width * 0.04),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightRed.withValues(
+                                      alpha: 0.35,
+                                    ),
+                                    borderRadius: BorderRadius.circular(
+                                      width * 0.03,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'No urgent patient requests right now.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: width * 0.033,
+                                      color: AppColors.textSecondary,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                )
+                              else
+                                // ✅ Patient Cards with Mark Cleared button
+                                Column(
+                                  children: urgentPatients.map((patient) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: height * 0.012,
+                                      ),
+                                      child: _UrgentPatientCard(
+                                        patient: patient,
+                                        onClearTap: () =>
+                                            patientProvider.markAsCleared(
+                                              context,
+                                              patient['id'],
+                                            ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   );
                 },
               ),
 
               SizedBox(height: height * 0.03),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Urgent Requests',
-                    style: TextStyle(
-                      fontSize: width * 0.042,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      context.read<MainWrapperProvider>().changeTab(1);
-                    },
-                    child: Text(
-                      'View All',
-                      style: TextStyle(
-                        fontSize: width * 0.033,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: height * 0.015),
-
-              Consumer<OthersRequestsProvider>(
-                builder: (context, requestsProvider, child) {
-                  if (requestsProvider.isLoading) {
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: height * 0.03),
-                      child: const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primaryRed,
-                        ),
-                      ),
-                    );
-                  }
-
-                  final urgentList = requestsProvider.urgentPreview;
-
-                  if (urgentList.isEmpty) {
-                    return Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        color: AppColors.lightRed.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(width * 0.03),
-                      ),
-                      child: Text(
-                        'No urgent requests from others right now.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: width * 0.033,
-                          color: AppColors.textSecondary,
-                          height: 1.4,
-                        ),
-                      ),
-                    );
-                  }
-
-                  return Column(
-                    children: urgentList.map((req) {
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: height * 0.012),
-                        child: _UrgentRequestCardWithProfile(
-                          req: req,
-                          subtitle: requestsProvider.formatSubtitle(req),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
-
-              SizedBox(height: height * 0.02),
             ],
           ),
         ),
@@ -270,13 +354,15 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+// ══════════════════════════════════════════════════════
+// 🔔 NOTIFICATION ICON WIDGET
+// ══════════════════════════════════════════════════════
 class _NotificationIcon extends StatelessWidget {
   const _NotificationIcon();
 
   @override
   Widget build(BuildContext context) {
     final width = Responsive.mobileSize(context).width;
-
     final notifications = NotificationProvider.instance;
 
     return AnimatedBuilder(
@@ -307,7 +393,6 @@ class _NotificationIcon extends StatelessWidget {
                   size: width * 0.055,
                 ),
               ),
-
               if (unreadCount > 0)
                 Positioned(
                   right: -2,
@@ -349,6 +434,9 @@ class _NotificationIcon extends StatelessWidget {
   }
 }
 
+// ══════════════════════════════════════════════════════
+// 🩸 BLOOD TYPE CARD (Normal User Only)
+// ══════════════════════════════════════════════════════
 class _BloodTypeCard extends StatelessWidget {
   const _BloodTypeCard();
 
@@ -445,6 +533,9 @@ class _BloodTypeCard extends StatelessWidget {
   }
 }
 
+// ══════════════════════════════════════════════════════
+// 🎯 FEATURE CARD WIDGET
+// ══════════════════════════════════════════════════════
 class _FeatureCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -488,26 +579,28 @@ class _FeatureCard extends StatelessWidget {
               ),
             ),
             SizedBox(width: width * 0.04),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: width * 0.04,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryRed,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: width * 0.04,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryRed,
+                    ),
                   ),
-                ),
-                SizedBox(height: height * 0.004),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: width * 0.03,
-                    color: AppColors.textSecondary,
+                  SizedBox(height: height * 0.004),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: width * 0.03,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -516,224 +609,358 @@ class _FeatureCard extends StatelessWidget {
   }
 }
 
-class _UrgentRequestCardWithProfile extends StatefulWidget {
-  final Map<String, dynamic> req;
-  final String subtitle;
-
-  const _UrgentRequestCardWithProfile({
-    required this.req,
-    required this.subtitle,
-  });
-
-  @override
-  State<_UrgentRequestCardWithProfile> createState() =>
-      _UrgentRequestCardWithProfileState();
-}
-
-class _UrgentRequestCardWithProfileState
-    extends State<_UrgentRequestCardWithProfile> {
-  Map<String, String>? _donorMap;
-  bool _loadingProfile = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProfile();
-  }
-
-  @override
-  void didUpdateWidget(covariant _UrgentRequestCardWithProfile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final oldId = oldWidget.req['requesterId']?.toString();
-    final newId = widget.req['requesterId']?.toString();
-    if (oldId != newId) _loadProfile();
-  }
-
-  Future<void> _loadProfile() async {
-    setState(() => _loadingProfile = true);
-
-    final req = widget.req;
-    final phone = req['requesterPhone']?.toString().trim() ?? '';
-    final requesterId = req['requesterId']?.toString() ?? '';
-
-    Map<String, String> map = {
-      'id': requesterId,
-      'name': req['requesterName']?.toString() ?? 'Donor',
-      'bloodGroup': req['bloodGroup']?.toString() ?? 'O+',
-      'phone': phone,
-      'email': '',
-      'age': '',
-      'gender': '',
-      'lastDonation': '',
-      'totalDonations': '',
-      'donorSince': '',
-      'location':
-          req['location']?.toString() ?? req['hospitalName']?.toString() ?? '',
-      'hospitalName': req['hospitalName']?.toString() ?? '',
-      'image': '',
-      'units': req['units']?.toString() ?? '',
-      'note': req['note']?.toString() ?? '',
-    };
-
-    if (requesterId.isNotEmpty) {
-      try {
-        final data = await AuthServices.getUserData(requesterId);
-        if (data != null) {
-          map = {
-            'id': requesterId,
-            'name': data['name']?.toString() ?? map['name']!,
-            'email': data['email']?.toString() ?? '',
-            'phone': (data['phone']?.toString().trim().isNotEmpty == true)
-                ? data['phone'].toString()
-                : map['phone']!,
-            'bloodGroup': data['bloodGroup']?.toString() ?? map['bloodGroup']!,
-            'location': data['location']?.toString() ?? map['location']!,
-            'age': data['age']?.toString() ?? '',
-            'gender': data['gender']?.toString() ?? '',
-            'lastDonation': data['lastDonation']?.toString() ?? '',
-            'totalDonations': data['totalDonations']?.toString() ?? '',
-            'donorSince': data['donorSince']?.toString() ?? '',
-            'image': data['image']?.toString() ?? '',
-            'hospitalName': map['hospitalName'] ?? '',
-            'units': map['units'] ?? '',
-            'note': map['note'] ?? '',
-          };
-        }
-      } catch (_) {}
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _donorMap = map;
-      _loadingProfile = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final req = widget.req;
-    final phone =
-        (_donorMap?['phone'] ?? req['requesterPhone']?.toString() ?? '').trim();
-    final name =
-        _donorMap?['name'] ?? req['requesterName']?.toString() ?? 'Donor';
-    final imageStr = _donorMap?['image'] ?? '';
-
-    return _UrgentCardUI(
-      bloodGroup: req['bloodGroup']?.toString() ?? 'O+',
-      hospital: req['hospitalName']?.toString() ?? 'Hospital',
-      distance: widget.subtitle,
-      requester: name,
-      phone: phone,
-      imageStr: imageStr,
-      isImageLoading: _loadingProfile && imageStr.isEmpty,
-      onCallTap: () => UrlHelper.makePhoneCall(context, phone),
-      onTap: () {
-        if (_donorMap != null) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => DonorProfileScreen(donor: _donorMap!),
-            ),
-          );
-        }
-      },
-    );
-  }
-}
-
-class _UrgentCardUI extends StatelessWidget {
-  final String bloodGroup;
-  final String hospital;
-  final String distance;
-  final String requester;
-  final String phone;
-  final String imageStr;
-  final bool isImageLoading;
-  final VoidCallback onTap;
-  final VoidCallback onCallTap;
-
-  const _UrgentCardUI({
-    required this.bloodGroup,
-    required this.hospital,
-    required this.distance,
-    required this.requester,
-    required this.phone,
-    required this.imageStr,
-    required this.isImageLoading,
-    required this.onTap,
-    required this.onCallTap,
-  });
+// ══════════════════════════════════════════════════════
+// 🩸 AWARENESS CARD (Normal Users)
+// ══════════════════════════════════════════════════════
+class _AwarenessCard extends StatelessWidget {
+  const _AwarenessCard();
 
   @override
   Widget build(BuildContext context) {
     final size = Responsive.mobileSize(context);
     final width = size.width;
     final height = size.height;
-    final bool hasPhone = phone.trim().isNotEmpty;
 
-    final imageProvider = ProfileImageHelper.resolve(savedImage: imageStr);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Save Lives Today',
+          style: TextStyle(
+            fontSize: width * 0.042,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        SizedBox(height: height * 0.015),
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(width * 0.03),
-        child: Container(
-          padding: EdgeInsets.all(width * 0.035),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
-            color: AppColors.backgroundWhite,
+            gradient: const LinearGradient(
+              colors: [AppColors.primaryRed, Color(0xFF9B0C13)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(width * 0.04),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryRed.withValues(alpha: 0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Container(
+                padding: EdgeInsets.all(width * 0.035),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.favorite_rounded,
+                  color: Colors.white,
+                  size: width * 0.09,
+                ),
+              ),
+              SizedBox(height: height * 0.018),
+              Text(
+                'One Donation, Three Lives',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: width * 0.048,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.3,
+                ),
+              ),
+              SizedBox(height: height * 0.01),
+              Text(
+                'Every blood donation can save up to 3 lives. Be a hero today by responding to urgent requests.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: width * 0.032,
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: height * 0.022),
+
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => BloodRequestsScreen(),
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.06,
+                    vertical: height * 0.014,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(width * 0.06),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.volunteer_activism_rounded,
+                        color: AppColors.primaryRed,
+                        size: width * 0.045,
+                      ),
+                      SizedBox(width: width * 0.02),
+                      Text(
+                        'Donate Now',
+                        style: TextStyle(
+                          color: AppColors.primaryRed,
+                          fontSize: width * 0.035,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        SizedBox(height: height * 0.02),
+
+        Row(
+          children: [
+            Expanded(
+              child: _StatInfoCard(
+                icon: Icons.people_alt_rounded,
+                title: '3 Lives',
+                subtitle: 'Saved per\ndonation',
+                width: width,
+                height: height,
+              ),
+            ),
+            SizedBox(width: width * 0.03),
+            Expanded(
+              child: _StatInfoCard(
+                icon: Icons.access_time_rounded,
+                title: '10 Mins',
+                subtitle: 'Only takes\nto donate',
+                width: width,
+                height: height,
+              ),
+            ),
+            SizedBox(width: width * 0.03),
+            Expanded(
+              child: _StatInfoCard(
+                icon: Icons.volunteer_activism_rounded,
+                title: 'Free',
+                subtitle: 'Safe & easy\nprocess',
+                width: width,
+                height: height,
+              ),
+            ),
+          ],
+        ),
+
+        SizedBox(height: height * 0.02),
+
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(width * 0.04),
+          decoration: BoxDecoration(
+            color: AppColors.lightRed.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(width * 0.03),
-            border: Border.all(color: AppColors.borderGrey),
+            border: Border.all(
+              color: AppColors.primaryRed.withValues(alpha: 0.2),
+              width: 1,
+            ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: width * 0.06,
-                backgroundColor: AppColors.lightRed,
-                backgroundImage: imageProvider,
-                child: imageProvider == null
-                    ? (isImageLoading
-                          ? SizedBox(
-                              width: width * 0.05,
-                              height: width * 0.05,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.primaryRed,
-                              ),
-                            )
-                          : Icon(
-                              Icons.person_rounded,
-                              color: AppColors.primaryRed,
-                              size: width * 0.07,
-                            ))
-                    : null,
+              Icon(
+                Icons.format_quote_rounded,
+                color: AppColors.primaryRed,
+                size: width * 0.06,
               ),
-              SizedBox(width: width * 0.035),
+              SizedBox(width: width * 0.02),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$bloodGroup Blood Required',
+                      'The blood you donate gives someone another chance at life.',
                       style: TextStyle(
-                        fontSize: width * 0.036,
+                        fontSize: width * 0.033,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.textPrimary,
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: height * 0.005),
+                    Text(
+                      '— Patient Welfare Society',
+                      style: TextStyle(
+                        fontSize: width * 0.028,
+                        color: AppColors.primaryRed,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Small Stat Info Card ──
+class _StatInfoCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final double width;
+  final double height;
+
+  const _StatInfoCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.width,
+    required this.height,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        vertical: height * 0.018,
+        horizontal: width * 0.02,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundWhite,
+        borderRadius: BorderRadius.circular(width * 0.03),
+        border: Border.all(color: AppColors.borderGrey),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.all(width * 0.022),
+            decoration: BoxDecoration(
+              color: AppColors.lightRed,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.primaryRed, size: width * 0.05),
+          ),
+          SizedBox(height: height * 0.01),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: width * 0.035,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primaryRed,
+            ),
+          ),
+          SizedBox(height: height * 0.003),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: width * 0.025,
+              color: AppColors.textSecondary,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// 🚨 URGENT PATIENT CARD (Admin/Volunteer Only)
+// With Call + Mark Cleared Buttons
+// ══════════════════════════════════════════════════════
+class _UrgentPatientCard extends StatelessWidget {
+  final Map<String, dynamic> patient;
+  final VoidCallback onClearTap;
+
+  const _UrgentPatientCard({required this.patient, required this.onClearTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
+
+    final patientName = patient['patientName'] ?? 'Unknown';
+    final bg = patient['bloodGroup'] ?? 'O+';
+    final hospital = patient['hospitalName'] ?? 'N/A';
+    final disease = patient['disease'] ?? 'N/A';
+    final gender = patient['gender'] ?? 'N/A';
+    final location = patient['location'] ?? 'N/A';
+    final units = patient['units'] ?? '1 Unit';
+    final contactPhone = patient['contactPhone']?.toString() ?? '';
+    final requesterName = patient['requesterName'] ?? 'User';
+    final bool hasPhone = contactPhone.isNotEmpty;
+
+    return Container(
+      padding: EdgeInsets.all(width * 0.035),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundWhite,
+        borderRadius: BorderRadius.circular(width * 0.03),
+        border: Border.all(
+          color: AppColors.primaryRed.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row: Patient Icon + Name + Blood Group
+          Row(
+            children: [
+              Container(
+                width: width * 0.11,
+                height: width * 0.11,
+                decoration: const BoxDecoration(
+                  color: AppColors.lightRed,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.person_rounded,
+                  color: AppColors.primaryRed,
+                  size: width * 0.06,
+                ),
+              ),
+              SizedBox(width: width * 0.03),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      patientName,
+                      style: TextStyle(
+                        fontSize: width * 0.04,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: height * 0.003),
                     Text(
-                      hospital,
-                      style: TextStyle(
-                        fontSize: width * 0.031,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    SizedBox(height: height * 0.003),
-                    Text(
-                      requester.isNotEmpty
-                          ? '$requester · $distance'
-                          : distance,
+                      '$gender • $disease',
                       style: TextStyle(
                         fontSize: width * 0.028,
                         color: AppColors.textSecondary,
@@ -744,64 +971,240 @@ class _UrgentCardUI extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: width * 0.025,
-                      vertical: height * 0.005,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.urgentBg,
-                      borderRadius: BorderRadius.circular(width * 0.015),
-                    ),
-                    child: Text(
-                      'Urgent',
-                      style: TextStyle(
-                        fontSize: width * 0.028,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.urgentText,
-                      ),
-                    ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.03,
+                  vertical: height * 0.005,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryRed,
+                  borderRadius: BorderRadius.circular(width * 0.015),
+                ),
+                child: Text(
+                  bg,
+                  style: TextStyle(
+                    fontSize: width * 0.032,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
-                  SizedBox(height: height * 0.01),
-                  GestureDetector(
-                    onTap: () {
-                      if (hasPhone) {
-                        onCallTap();
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Phone number not available'),
-                            backgroundColor: Colors.orange,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      }
-                    },
-                    child: Container(
-                      padding: EdgeInsets.all(width * 0.02),
-                      decoration: BoxDecoration(
-                        color: hasPhone
-                            ? AppColors.backgroundWhite
-                            : AppColors.borderGrey.withValues(alpha: 0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.phone_rounded,
-                        size: width * 0.045,
-                        color: hasPhone
-                            ? AppColors.primaryRed
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
+
+          SizedBox(height: height * 0.012),
+
+          // Details Container
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(width * 0.03),
+            decoration: BoxDecoration(
+              color: AppColors.primaryRed.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(width * 0.02),
+              border: Border.all(
+                color: AppColors.primaryRed.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.medical_services_rounded,
+                      size: width * 0.038,
+                      color: AppColors.primaryRed,
+                    ),
+                    SizedBox(width: width * 0.015),
+                    Text(
+                      'Patient Details',
+                      style: TextStyle(
+                        fontSize: width * 0.03,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryRed,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.02,
+                        vertical: height * 0.002,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryRed,
+                        borderRadius: BorderRadius.circular(width * 0.01),
+                      ),
+                      child: Text(
+                        'URGENT',
+                        style: TextStyle(
+                          fontSize: width * 0.024,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: height * 0.01),
+                _detailRow(
+                  Icons.local_hospital_rounded,
+                  'Hospital',
+                  hospital,
+                  width,
+                  height,
+                ),
+                _detailRow(
+                  Icons.location_on_rounded,
+                  'Location',
+                  location,
+                  width,
+                  height,
+                ),
+                _detailRow(
+                  Icons.water_drop_rounded,
+                  'Units',
+                  units,
+                  width,
+                  height,
+                ),
+                if (contactPhone.isNotEmpty)
+                  _detailRow(
+                    Icons.phone_rounded,
+                    'Contact',
+                    contactPhone,
+                    width,
+                    height,
+                  ),
+                _detailRow(
+                  Icons.person_outline_rounded,
+                  'Added By',
+                  requesterName,
+                  width,
+                  height,
+                ),
+              ],
+            ),
+          ),
+
+          // ✅ Action Buttons Row: Call + Mark Cleared
+          SizedBox(height: height * 0.012),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              // Call Button
+              if (hasPhone)
+                GestureDetector(
+                  onTap: () => UrlHelper.makePhoneCall(context, contactPhone),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.03,
+                      vertical: height * 0.007,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.lightRed,
+                      borderRadius: BorderRadius.circular(width * 0.02),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.phone_rounded,
+                          size: width * 0.035,
+                          color: AppColors.primaryRed,
+                        ),
+                        SizedBox(width: width * 0.01),
+                        Text(
+                          'Call',
+                          style: TextStyle(
+                            fontSize: width * 0.028,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryRed,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (hasPhone) SizedBox(width: width * 0.02),
+
+              // ✅ Mark as Cleared Button
+              GestureDetector(
+                onTap: onClearTap,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.03,
+                    vertical: height * 0.007,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(width * 0.02),
+                    border: Border.all(
+                      color: Colors.green.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: width * 0.035,
+                        color: Colors.green,
+                      ),
+                      SizedBox(width: width * 0.01),
+                      Text(
+                        'Mark Cleared',
+                        style: TextStyle(
+                          fontSize: width * 0.028,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailRow(
+    IconData icon,
+    String label,
+    String value,
+    double width,
+    double height,
+  ) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: height * 0.006),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: width * 0.036, color: AppColors.textSecondary),
+          SizedBox(width: width * 0.02),
+          Text(
+            '$label: ',
+            style: TextStyle(
+              fontSize: width * 0.03,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: width * 0.03,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:blood_connect/firebase_options.dart';
 import 'package:blood_connect/providers/find%20donors/find_donors_provider.dart';
 import 'package:blood_connect/providers/main%20wrapper/main_wrapper_provider.dart';
+import 'package:blood_connect/providers/patient/patient_provider.dart';
 import 'package:blood_connect/providers/profile/profile_provider.dart';
 import 'package:blood_connect/providers/request/others_requests_provider.dart';
 import 'package:blood_connect/providers/request/request_provider.dart';
@@ -29,6 +30,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => RequestsProvider()),
         ChangeNotifierProvider(create: (_) => OthersRequestsProvider()),
         ChangeNotifierProvider(create: (_) => DonorsProvider()),
+        ChangeNotifierProvider(create: (_) => PatientProvider()),
       ],
       child: MaterialApp(
         title: 'BloodConnect',

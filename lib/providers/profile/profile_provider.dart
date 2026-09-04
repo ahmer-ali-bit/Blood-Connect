@@ -24,6 +24,7 @@ class ProfileProvider extends ChangeNotifier {
   String _selectedGender = 'Male';
   bool _isLoading = false;
   bool _isFetching = true;
+  bool _isImageUploading = false; // ✅ Image upload loader state
 
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
@@ -45,6 +46,7 @@ class ProfileProvider extends ChangeNotifier {
   String get selectedGender => _selectedGender;
   bool get isLoading => _isLoading;
   bool get isFetching => _isFetching;
+  bool get isImageUploading => _isImageUploading; // ✅ Getter for UI loader
   File? get profileImage => _profileImage;
 
   Map<String, String> userData = {
@@ -59,6 +61,7 @@ class ProfileProvider extends ChangeNotifier {
     'totalDonations': '0 Times',
     'donorSince': '2024',
     'image': '',
+    'role': 'user',
   };
 
   ProfileProvider() {
@@ -69,6 +72,12 @@ class ProfileProvider extends ChangeNotifier {
         fetchUserData();
       }
     });
+  }
+
+  void updatePhoneNumber(String newPhone) {
+    userData['phone'] = newPhone;
+    phoneController.text = newPhone;
+    notifyListeners();
   }
 
   Future<void> fetchUserData() async {
@@ -92,6 +101,7 @@ class ProfileProvider extends ChangeNotifier {
             'totalDonations': data['totalDonations']?.toString() ?? '0 Times',
             'donorSince': data['donorSince']?.toString() ?? '2024',
             'image': data['image']?.toString() ?? '',
+            'role': data['role']?.toString() ?? 'user',
           };
 
           _profileImage = null;
@@ -122,56 +132,148 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
-  void selectBloodGroup(String? group) {
-    if (group == null) return;
-    _selectedBloodGroup = group;
+  // ══════════════════════════════════════════════
+  // 📸 INSTANT IMAGE AUTO-SAVE LOGIC
+  // ══════════════════════════════════════════════
+  Future<void> _uploadAndSaveImage(XFile file, BuildContext context) async {
+    _isImageUploading = true;
     notifyListeners();
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) throw 'User not logged in';
+
+      // 1. Convert Image to Bytes (Crash-proof on Android 13+)
+      final bytes = await file.readAsBytes();
+      final imageBase64 = base64Encode(bytes);
+
+      // 2. Direct Update to Firestore
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
+        {'image': imageBase64},
+      );
+
+      // 3. Update Local State Instantly
+      userData['image'] = imageBase64;
+      _profileImage = File(file.path);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile picture updated successfully!'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Instant image save error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to save image: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      _isImageUploading = false;
+      notifyListeners();
+    }
   }
 
-  void selectGender(String? gender) {
-    if (gender == null) return;
-    _selectedGender = gender;
-    notifyListeners();
-  }
-
-  Future<void> pickFromGallery() async {
+  // 🖼️ Pick from Gallery with Instant Save
+  Future<void> pickFromGallery(BuildContext context) async {
     try {
       final XFile? file = await _picker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: 300,
-        maxHeight: 300,
-        imageQuality: 50,
+        maxWidth: 400,
+        maxHeight: 400,
+        imageQuality: 75,
       );
       if (file == null) return;
-      _profileImage = File(file.path);
-      notifyListeners();
+
+      if (context.mounted) {
+        await _uploadAndSaveImage(file, context);
+      }
     } catch (e) {
       debugPrint('Gallery pick error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gallery error: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
-  Future<void> pickFromCamera() async {
+  // 📷 Pick from Camera with Instant Save
+  Future<void> pickFromCamera(BuildContext context) async {
     try {
       final XFile? file = await _picker.pickImage(
         source: ImageSource.camera,
-        maxWidth: 300,
-        maxHeight: 300,
-        imageQuality: 50,
+        maxWidth: 400,
+        maxHeight: 400,
+        imageQuality: 75,
       );
       if (file == null) return;
-      _profileImage = File(file.path);
-      notifyListeners();
+
+      if (context.mounted) {
+        await _uploadAndSaveImage(file, context);
+      }
     } catch (e) {
       debugPrint('Camera pick error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Camera error: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
-  void removeProfileImage() {
-    _profileImage = null;
-    userData['image'] = '';
+  // ❌ Remove Image instantly
+  Future<void> removeProfileImage(BuildContext context) async {
+    _isImageUploading = true;
     notifyListeners();
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) throw 'User not logged in';
+
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
+        {'image': ''},
+      );
+
+      _profileImage = null;
+      userData['image'] = '';
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile picture removed.'),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Remove image error: $e');
+    } finally {
+      _isImageUploading = false;
+      notifyListeners();
+    }
   }
 
+  // ══════════════════════════════════════════════
+  // 📝 OTHER TEXT PROFILE CHANGES (Image nikal di kyunki wo instant save hoti hai)
+  // ══════════════════════════════════════════════
   Future<void> saveProfileChanges(BuildContext context) async {
     if (!(editFormKey.currentState?.validate() ?? false)) return;
 
@@ -181,13 +283,6 @@ class ProfileProvider extends ChangeNotifier {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) throw 'User not logged in';
-
-      String imageBase64 = userData['image'] ?? '';
-
-      if (_profileImage != null) {
-        final bytes = await _profileImage!.readAsBytes();
-        imageBase64 = base64Encode(bytes);
-      }
 
       await FirebaseFirestore.instance
           .collection('users')
@@ -200,7 +295,6 @@ class ProfileProvider extends ChangeNotifier {
             'location': locationController.text.trim(),
             'bloodGroup': _selectedBloodGroup,
             'gender': _selectedGender,
-            'image': imageBase64,
           });
 
       userData = {
@@ -212,17 +306,15 @@ class ProfileProvider extends ChangeNotifier {
         'location': locationController.text.trim(),
         'bloodGroup': _selectedBloodGroup,
         'gender': _selectedGender,
-        'image': imageBase64,
       };
 
-      _profileImage = null;
       notifyListeners();
 
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Profile updated successfully!'),
+          content: Text('Profile details updated successfully!'),
           backgroundColor: Colors.green,
         ),
       );
@@ -247,8 +339,6 @@ class ProfileProvider extends ChangeNotifier {
   Future<void> logout(BuildContext context) async {
     _safeResetStreams(context);
 
-    // Brief delay to let stream subscriptions finish cancelling before
-    // Firebase sign-out releases the auth listener.
     await Future.delayed(const Duration(milliseconds: 300));
 
     try {
@@ -270,6 +360,7 @@ class ProfileProvider extends ChangeNotifier {
       'totalDonations': '0 Times',
       'donorSince': '2024',
       'image': '',
+      'role': 'user',
     };
     notifyListeners();
   }
@@ -286,6 +377,18 @@ class ProfileProvider extends ChangeNotifier {
     try {
       context.read<DonorsProvider>().resetOnLogout();
     } catch (_) {}
+  }
+
+  void selectBloodGroup(String? group) {
+    if (group == null) return;
+    _selectedBloodGroup = group;
+    notifyListeners();
+  }
+
+  void selectGender(String? gender) {
+    if (gender == null) return;
+    _selectedGender = gender;
+    notifyListeners();
   }
 
   String? validateName(String? value) => AppValidators.validateName(value);

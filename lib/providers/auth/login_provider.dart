@@ -1,4 +1,4 @@
-import 'package:blood_connect/screens/main%20wrapper/main_wrapper.dart';
+import 'package:blood_connect/screens/main wrapper/main_wrapper.dart';
 import 'package:blood_connect/services/auth_services.dart';
 import 'package:blood_connect/utils/app_validator.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +17,7 @@ class LoginProvider extends ChangeNotifier {
   String? validatePassword(String? value) =>
       AppValidators.validateDetailedPassword(value);
 
+  // ✅ Login direct app mein le jayega, koi check nahi karega
   Future<void> login(BuildContext context) async {
     final bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
@@ -52,6 +53,7 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
+  // ✅ Google Sign-In bhi direct app mein le jayega
   Future<void> loginWithGoogle(BuildContext context) async {
     _isLoading = true;
     notifyListeners();

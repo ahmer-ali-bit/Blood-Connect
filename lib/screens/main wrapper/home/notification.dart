@@ -28,8 +28,9 @@ class _NotificationView extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: height * 0.01),
+            SizedBox(height: height * 0.015),
 
+            // Header Section
             Padding(
               padding: EdgeInsets.symmetric(horizontal: width * 0.05),
               child: Row(
@@ -44,18 +45,48 @@ class _NotificationView extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                   ),
+
+                  // Action buttons container (Mark read + Delete all)
                   AnimatedBuilder(
                     animation: provider,
                     builder: (context, _) {
+                      final hasNotifications =
+                          provider.notifications.isNotEmpty;
                       final hasUnread = provider.unreadCount > 0;
-                      return IconButton(
-                        onPressed: hasUnread ? provider.markAllAsRead : null,
-                        icon: Icon(
-                          Icons.done_all_rounded,
-                          color: hasUnread
-                              ? AppColors.primaryRed
-                              : AppColors.borderGrey,
-                        ),
+
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // 1. Mark all read button
+                          IconButton(
+                            onPressed: hasUnread
+                                ? provider.markAllAsRead
+                                : null,
+                            icon: Icon(
+                              Icons.done_all_rounded,
+                              color: hasUnread
+                                  ? AppColors.primaryRed
+                                  : AppColors.borderGrey,
+                              size: width * 0.055,
+                            ),
+                            tooltip: 'Mark all read',
+                          ),
+
+                          // 2. Clear all notifications button (Trash sweep)
+                          IconButton(
+                            onPressed: hasNotifications
+                                ? () => provider.clearAllNotifications(context)
+                                : null,
+                            icon: Icon(
+                              Icons.delete_sweep_rounded,
+                              color: hasNotifications
+                                  ? AppColors.primaryRed
+                                  : AppColors.borderGrey,
+                              size: width * 0.055,
+                            ),
+                            tooltip: 'Clear all',
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -87,14 +118,15 @@ class _NotificationView extends StatelessWidget {
                           Icon(
                             Icons.notifications_off_outlined,
                             size: width * 0.15,
-                            color: AppColors.textHint,
+                            color: AppColors.borderGrey,
                           ),
-                          SizedBox(height: 12),
+                          const SizedBox(height: 12),
                           Text(
                             'No notifications yet',
                             style: TextStyle(
-                              fontSize: width * 0.04,
+                              fontSize: width * 0.038,
                               fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -120,6 +152,9 @@ class _NotificationView extends StatelessWidget {
                             provider.markAsRead(notif['id']);
                           }
                         },
+                        onDeleteTap: () {
+                          provider.deleteNotification(notif['id']);
+                        },
                       );
                     },
                   );
@@ -137,11 +172,13 @@ class _NotificationTile extends StatelessWidget {
   final Map<String, dynamic> notification;
   final String timeFormatted;
   final VoidCallback onTap;
+  final VoidCallback onDeleteTap; // ✅ Delete Callback Added
 
   const _NotificationTile({
     required this.notification,
     required this.timeFormatted,
     required this.onTap,
+    required this.onDeleteTap,
   });
 
   @override
@@ -166,7 +203,7 @@ class _NotificationTile extends StatelessWidget {
     }
 
     if (!isRead) {
-      bgColor = AppColors.lightRed.withValues(alpha: 0.2);
+      bgColor = AppColors.lightRed.withOpacity(0.12); // Modern tint
     }
 
     return Material(
@@ -176,21 +213,24 @@ class _NotificationTile extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: width * 0.05,
-            vertical: width * 0.04,
+            vertical: width * 0.035,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Icon Badge
               Container(
-                height: width * 0.12,
-                width: width * 0.12,
+                height: width * 0.11,
+                width: width * 0.11,
                 decoration: BoxDecoration(
                   color: iconBgColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: iconColor, size: width * 0.06),
+                child: Icon(icon, color: iconColor, size: width * 0.055),
               ),
-              SizedBox(width: width * 0.04),
+              SizedBox(width: width * 0.035),
+
+              // Text Content
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,31 +238,57 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       notification['title'] ?? '',
                       style: TextStyle(
-                        fontSize: width * 0.038,
-                        fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
+                        fontSize: width * 0.036,
+                        fontWeight: isRead ? FontWeight.w500 : FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       notification['subtitle'] ?? '',
                       style: TextStyle(
-                        fontSize: width * 0.033,
+                        fontSize: width * 0.031,
                         color: isRead
                             ? AppColors.textSecondary
                             : AppColors.textPrimary,
+                        height: 1.3,
                       ),
                     ),
                   ],
                 ),
               ),
               SizedBox(width: width * 0.02),
-              Text(
-                timeFormatted,
-                style: TextStyle(
-                  fontSize: width * 0.03,
-                  color: AppColors.textSecondary,
-                ),
+
+              // Time + Delete Actions Container
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    timeFormatted,
+                    style: TextStyle(
+                      fontSize: width * 0.028,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+
+                  // ✅ Small Trash icon for individual notification deletion
+                  GestureDetector(
+                    onTap: onDeleteTap,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(0.05),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Colors.red,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

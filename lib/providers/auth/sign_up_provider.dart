@@ -1,4 +1,4 @@
-import 'package:blood_connect/screens/main%20wrapper/main_wrapper.dart';
+import 'package:blood_connect/screens/auth/verify_otp_screen.dart';
 import 'package:blood_connect/services/auth_services.dart';
 import 'package:blood_connect/utils/app_validator.dart';
 import 'package:flutter/material.dart';
@@ -12,16 +12,9 @@ class SignUpProvider extends ChangeNotifier {
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  bool _isTermsAgreed = false;
   bool _isLoading = false;
 
-  bool get isTermsAgreed => _isTermsAgreed;
   bool get isLoading => _isLoading;
-
-  void toggleTerms(bool? value) {
-    _isTermsAgreed = value ?? false;
-    notifyListeners();
-  }
 
   String? validateName(String? v) => AppValidators.validateName(v);
 
@@ -35,16 +28,6 @@ class SignUpProvider extends ChangeNotifier {
       AppValidators.validateConfirmPassword(v, passwordController.text);
 
   Future<void> signUp(BuildContext context) async {
-    if (!_isTermsAgreed) {
-      _showSnackBar(
-        context,
-        'Please accept the Terms & Conditions to proceed',
-        Colors.orange,
-      );
-      formKey.currentState?.validate();
-      return;
-    }
-
     final bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
@@ -52,19 +35,38 @@ class SignUpProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await AuthServices.signUp(
-        name: nameController.text.trim(),
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+      final name = nameController.text.trim();
+      final email = emailController.text.trim();
+      final password = passwordController.text.trim();
+
+      // ✅ STEP 1: Firebase Auth mein user create karo (Firestore mein NAHI)
+      await AuthServices.createAuthUserOnly(
+        email: email,
+        password: password,
+        name: name,
       );
+
+      // ✅ STEP 2: Verification email bhejo
+      try {
+        await AuthServices.sendVerificationEmail();
+      } catch (e) {
+        debugPrint('Verification email send failed: $e');
+      }
 
       if (!context.mounted) return;
 
-      _showSnackBar(context, 'Account created successfully!', Colors.green);
+      _showSnackBar(
+        context,
+        'Verification email sent! Please check your inbox.',
+        Colors.green,
+      );
 
+      // ✅ STEP 3: OTP screen par redirect karo along with user data
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const MainWrapperScreen()),
+        MaterialPageRoute(
+          builder: (_) => VerifyOtpScreen(userName: name, userEmail: email),
+        ),
         (route) => false,
       );
     } catch (e) {

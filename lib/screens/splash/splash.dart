@@ -28,7 +28,6 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-
     _controller.forward();
 
     _navigateToNextScreen();
@@ -36,12 +35,12 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _navigateToNextScreen() async {
     await Future.delayed(const Duration(seconds: 3));
-
     if (!mounted) return;
 
     final user = FirebaseAuth.instance.currentUser;
     final bool isLoggedIn = user != null;
 
+    // ✅ Bilkul simple check: Logged in hai to Main App, warna Login Screen
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -90,9 +89,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                       ),
                     ),
-
                     SizedBox(height: height * 0.025),
-
                     RichText(
                       text: TextSpan(
                         style: TextStyle(
@@ -112,11 +109,9 @@ class _SplashScreenState extends State<SplashScreen>
                         ],
                       ),
                     ),
-
                     SizedBox(height: height * 0.012),
-
                     Text(
-                      'Be a donor. Be someone’s hope.',
+                      'Be a donor. Be someone\'s hope.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: width * 0.035,
@@ -129,7 +124,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
           ),
-
           Positioned(
             bottom: 0,
             left: 0,
@@ -160,17 +154,14 @@ class _BottomWaveClipper extends CustomClipper<Path> {
   Path getClip(Size size) {
     var path = Path();
     path.moveTo(0, size.height * 0.35);
-
     var firstControlPoint = Offset(size.width * 0.5, 0);
     var firstEndPoint = Offset(size.width, size.height * 0.35);
-
     path.quadraticBezierTo(
       firstControlPoint.dx,
       firstControlPoint.dy,
       firstEndPoint.dx,
       firstEndPoint.dy,
     );
-
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);
     path.close();

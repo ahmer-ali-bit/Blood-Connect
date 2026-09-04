@@ -47,8 +47,6 @@ class NotificationProvider extends ChangeNotifier {
     _sub?.cancel();
     _sub = NotificationService.streamMyNotifications().listen(
       (list) {
-        // Suppress popups on first load so existing notifications don't
-        // all trigger local alerts at once.
         if (_firstLoadDone) {
           for (final notif in list) {
             final id = notif['id']?.toString() ?? '';
@@ -91,6 +89,77 @@ class NotificationProvider extends ChangeNotifier {
 
   void markAllAsRead() {
     NotificationService.markAllAsRead();
+  }
+
+  // ══════════════════════════════════════════════
+  // 🗑️ DELETE SINGLE NOTIFICATION (Wipeout from Firestore)
+  // ══════════════════════════════════════════════
+  Future<void> deleteNotification(String id) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('notifications')
+          .doc(id)
+          .delete();
+      _shownIds.remove(id); // Clean from alert cache
+      debugPrint('Notification deleted successfully: $id');
+    } catch (e) {
+      debugPrint('Delete notification error: $e');
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  // 🧹 CLEAR ALL NOTIFICATIONS (Batch delete)
+  // ══════════════════════════════════════════════
+  Future<void> clearAllNotifications(BuildContext context) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    // Show Confirmation Dialog
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clear All?'),
+        content: const Text(
+          'Are you sure you want to delete all notifications permanently?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete All'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final query = await FirebaseFirestore.instance
+          .collection('notifications')
+          .where('userId', isEqualTo: user.uid)
+          .get();
+
+      final batch = FirebaseFirestore.instance.batch();
+      for (final doc in query.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+      _shownIds.clear(); // Clear all popup ids tracking
+      debugPrint('All notifications cleared successfully for uid: ${user.uid}');
+    } catch (e) {
+      debugPrint('Clear all notifications error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   String formatTime(dynamic timestamp) {

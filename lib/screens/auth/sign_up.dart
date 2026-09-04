@@ -121,48 +121,6 @@ class _SignUpView extends StatelessWidget {
 
                 SizedBox(height: height * 0.015),
 
-                Row(
-                  children: [
-                    SizedBox(
-                      height: width * 0.06,
-                      width: width * 0.06,
-                      child: Checkbox(
-                        value: provider.isTermsAgreed,
-                        activeColor: AppColors.primaryRed,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(width * 0.01),
-                        ),
-                        onChanged: provider.toggleTerms,
-                      ),
-                    ),
-                    SizedBox(width: width * 0.02),
-                    Expanded(
-                      child: Wrap(
-                        children: [
-                          Text(
-                            'I agree to the ',
-                            style: TextStyle(
-                              fontSize: width * 0.033,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {},
-                            child: Text(
-                              'Terms & Conditions',
-                              style: TextStyle(
-                                fontSize: width * 0.033,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primaryRed,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
                 SizedBox(height: height * 0.025),
 
                 CustomPrimaryButton(
@@ -185,27 +143,32 @@ class _SignUpView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      'Already have an account?',
-                      style: TextStyle(
-                        color: AppColors.normalText,
-                        fontSize: width * 0.035,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        'Login',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryRed,
-                          fontSize: width * 0.035,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'Already have an account?',
+                          style: TextStyle(
+                            color: AppColors.normalText,
+                            fontSize: width * 0.035,
+                          ),
                         ),
-                      ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(
+                            'Login',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryRed,
+                              fontSize: width * 0.035,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

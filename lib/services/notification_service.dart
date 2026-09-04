@@ -80,6 +80,67 @@ class NotificationService {
     }
   }
 
+  // ═══════════════════════════════════════════════════════
+  // 🆕 NEW: NOTIFY ADMINS/VOLUNTEERS ABOUT PATIENT REQUEST
+  // ═══════════════════════════════════════════════════════
+  static Future<void> notifyAdminsAboutPatientRequest({
+    required String patientName,
+    required String bloodGroup,
+    required String hospitalName,
+    required bool isUrgent,
+    required String requesterName,
+    String? patientRequestId,
+  }) async {
+    final me = _auth.currentUser;
+    if (me == null) return;
+
+    try {
+      // Sirf admin aur volunteer users fetch karo
+      final usersSnap = await _firestore
+          .collection('users')
+          .where('role', whereIn: ['admin', 'volunteer'])
+          .get();
+
+      final batch = _firestore.batch();
+      int count = 0;
+
+      final title = isUrgent
+          ? '🚨 Urgent Patient: $bloodGroup Blood Required'
+          : '🏥 New Patient Request: $bloodGroup';
+      final subtitle =
+          'Patient $patientName needs $bloodGroup blood at $hospitalName';
+
+      for (final doc in usersSnap.docs) {
+        final data = doc.data();
+        final uid = data['uid']?.toString() ?? doc.id;
+        if (uid.isEmpty || uid == me.uid) continue;
+
+        final ref = _firestore.collection(collection).doc();
+        batch.set(ref, {
+          'userId': uid,
+          'title': title,
+          'subtitle': subtitle,
+          'type': isUrgent ? 'urgent' : 'info',
+          'isRead': false,
+          'createdAt': FieldValue.serverTimestamp(),
+          'patientName': patientName,
+          'bloodGroup': bloodGroup,
+          'hospitalName': hospitalName,
+          'patientRequestId': patientRequestId ?? '',
+        });
+        count++;
+        if (count >= 450) break;
+      }
+
+      if (count > 0) {
+        await batch.commit();
+        debugPrint('✅ Notified $count admins/volunteers about patient');
+      }
+    } catch (e) {
+      debugPrint('notifyAdminsAboutPatientRequest error: $e');
+    }
+  }
+
   static Stream<List<Map<String, dynamic>>> streamMyNotifications() async* {
     final user = _auth.currentUser;
     if (user == null) {
