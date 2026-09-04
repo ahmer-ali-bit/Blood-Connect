@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 class UrlHelper {
   UrlHelper._();
 
-  /// 📞 Phone Dialer Open Karega
   static Future<void> makePhoneCall(
     BuildContext context,
     String? phoneNumber,
@@ -39,13 +38,11 @@ class UrlHelper {
     }
   }
 
-  /// 🌐 🟢 NEW: Website ya Social App Open Karega
   static Future<void> openUrl(BuildContext context, String urlString) async {
     if (urlString.trim().isEmpty) return;
 
     final Uri uri = Uri.parse(urlString.trim());
     try {
-      // externalApplication se link browser ya real app (FB/YT) mein khulega
       final bool launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,

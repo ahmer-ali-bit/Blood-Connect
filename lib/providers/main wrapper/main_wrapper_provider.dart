@@ -6,14 +6,12 @@ class MainWrapperProvider extends ChangeNotifier {
 
   int get currentIndex => _currentIndex;
 
-  // Bottom bar tap
   void changeTab(int index) {
     _currentIndex = index;
-    pageController.jumpToPage(index); // Smooth switch
+    pageController.jumpToPage(index);
     notifyListeners();
   }
 
-  // Jab swipe kare PageView
   void onPageChanged(int index) {
     _currentIndex = index;
     notifyListeners();

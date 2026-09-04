@@ -33,7 +33,6 @@ class HomeScreen extends StatelessWidget {
             children: [
               SizedBox(height: height * 0.015),
 
-              // ── Header ──
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -94,7 +93,6 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // 🟢 REAL Notification Icon (Live Firestore)
                       const _NotificationIcon(),
                       SizedBox(width: width * 0.03),
                       Consumer<ProfileProvider>(
@@ -129,7 +127,6 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.03),
 
-              // ── Greeting ──
               Consumer<ProfileProvider>(
                 builder: (context, profileProvider, child) {
                   final username = profileProvider.userData['name'] ?? 'User';
@@ -155,12 +152,10 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.025),
 
-              // ── Blood Type Card ──
               const _BloodTypeCard(),
 
               SizedBox(height: height * 0.02),
 
-              // ── Find Donors ──
               _FeatureCard(
                 icon: Icons.search_rounded,
                 title: 'Find Donors',
@@ -172,7 +167,6 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.015),
 
-              // ── Request Blood ──
               _FeatureCard(
                 icon: Icons.bloodtype_outlined,
                 title: 'Request Blood',
@@ -189,7 +183,6 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.03),
 
-              // ── Urgent Requests Header ──
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -219,7 +212,6 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.015),
 
-              // 🟢 LIVE URGENT REQUESTS
               Consumer<OthersRequestsProvider>(
                 builder: (context, requestsProvider, child) {
                   if (requestsProvider.isLoading) {
@@ -278,9 +270,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// 🟢 REAL NOTIFICATION ICON (Live Firebase)
-// ─────────────────────────────────────────────
 class _NotificationIcon extends StatelessWidget {
   const _NotificationIcon();
 
@@ -288,13 +277,12 @@ class _NotificationIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = Responsive.mobileSize(context).width;
 
-    // 🟢 Global singleton se live listen karega
     final notifications = NotificationProvider.instance;
 
     return AnimatedBuilder(
       animation: notifications,
       builder: (context, _) {
-        final unreadCount = notifications.unreadCount; // 🟢 REAL COUNT
+        final unreadCount = notifications.unreadCount;
 
         return GestureDetector(
           onTap: () {
@@ -306,7 +294,6 @@ class _NotificationIcon extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Bell icon container
               Container(
                 width: width * 0.11,
                 height: width * 0.11,
@@ -321,7 +308,6 @@ class _NotificationIcon extends StatelessWidget {
                 ),
               ),
 
-              // 🔴 Badge — only when real unread > 0
               if (unreadCount > 0)
                 Positioned(
                   right: -2,
@@ -363,9 +349,6 @@ class _NotificationIcon extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// Blood Type Card
-// ─────────────────────────────────────────────
 class _BloodTypeCard extends StatelessWidget {
   const _BloodTypeCard();
 
@@ -462,9 +445,6 @@ class _BloodTypeCard extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// Feature Card
-// ─────────────────────────────────────────────
 class _FeatureCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -536,9 +516,6 @@ class _FeatureCard extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// Urgent Card With Profile Loader
-// ─────────────────────────────────────────────
 class _UrgentRequestCardWithProfile extends StatefulWidget {
   final Map<String, dynamic> req;
   final String subtitle;
@@ -664,9 +641,6 @@ class _UrgentRequestCardWithProfileState
   }
 }
 
-// ─────────────────────────────────────────────
-// Urgent Card UI
-// ─────────────────────────────────────────────
 class _UrgentCardUI extends StatelessWidget {
   final String bloodGroup;
   final String hospital;

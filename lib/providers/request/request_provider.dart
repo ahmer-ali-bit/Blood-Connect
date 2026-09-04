@@ -47,7 +47,6 @@ class RequestsProvider extends ChangeNotifier {
         notifyListeners();
       },
       onError: (e) {
-        // 🟢 Silent catch - never crashes
         _myRequests = [];
         _isLoading = false;
         notifyListeners();
@@ -56,7 +55,6 @@ class RequestsProvider extends ChangeNotifier {
     );
   }
 
-  // 🟢 LOGOUT-SAFE RESET METHOD
   void resetOnLogout() {
     _subscription?.cancel();
     _subscription = null;

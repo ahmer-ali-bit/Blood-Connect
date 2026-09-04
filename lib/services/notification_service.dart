@@ -7,14 +7,11 @@ class NotificationService {
   static final _auth = FirebaseAuth.instance;
   static const String collection = 'notifications';
 
-  // ═════════════════════════════════════════════
-  // 📝 CREATE SINGLE NOTIFICATION
-  // ═════════════════════════════════════════════
   static Future<void> createNotification({
     required String targetUserId,
     required String title,
     required String subtitle,
-    required String type, // urgent | info | success | campaign
+    required String type,
   }) async {
     if (targetUserId.isEmpty) return;
     try {
@@ -31,9 +28,6 @@ class NotificationService {
     }
   }
 
-  // ═════════════════════════════════════════════
-  // 🔥 NOTIFY ALL OTHER USERS ABOUT NEW REQUEST
-  // ═════════════════════════════════════════════
   static Future<void> notifyOthersAboutNewRequest({
     required String bloodGroup,
     required String hospitalName,
@@ -86,9 +80,6 @@ class NotificationService {
     }
   }
 
-  // ═════════════════════════════════════════════
-  // 📡 STREAM MY NOTIFICATIONS
-  // ═════════════════════════════════════════════
   static Stream<List<Map<String, dynamic>>> streamMyNotifications() async* {
     final user = _auth.currentUser;
     if (user == null) {

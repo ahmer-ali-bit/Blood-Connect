@@ -34,247 +34,228 @@ class _LoginView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Responsive.maxContentWidth,
-            ),
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.symmetric(horizontal: width * 0.06),
-              child: Form(
-                key: provider.formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+          child: Form(
+            key: provider.formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(height: height * 0.02),
+
+                Center(
+                  child: Text(
+                    'Login',
+                    style: TextStyle(
+                      fontSize: width * 0.058,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: height * 0.02),
+
+                SizedBox(
+                  height: height * 0.18,
+                  width: width * 0.4,
+                  child: Image.asset(
+                    'assets/images/blood drop.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => Icon(
+                      Icons.water_drop,
+                      size: width * 0.25,
+                      color: AppColors.primaryRed,
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: height * 0.02),
+
+                Center(
+                  child: Text(
+                    'Welcome Back',
+                    style: TextStyle(
+                      fontSize: width * 0.052,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: height * 0.005),
+
+                Center(
+                  child: Text(
+                    'Login to continue',
+                    style: TextStyle(
+                      fontSize: width * 0.035,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: height * 0.035),
+
+                CustomTextField(
+                  controller: provider.emailController,
+                  hintText: 'Email',
+                  prefixIcon: Icons.email_outlined,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  validator: provider.validateEmailOrPhone,
+                ),
+
+                SizedBox(height: height * 0.02),
+
+                CustomTextField(
+                  controller: provider.passwordController,
+                  hintText: 'Password',
+                  prefixIcon: Icons.lock_outline_rounded,
+                  isPassword: true,
+                  textInputAction: TextInputAction.done,
+                  validator: provider.validatePassword,
+                ),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ForgotPasswordScreen(),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'Forgot Password?',
+                      style: TextStyle(
+                        fontSize: width * 0.037,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryRed,
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: height * 0.008),
+
+                CustomPrimaryButton(
+                  text: provider.isLoading ? 'Logging in...' : 'Login',
+                  onTap: provider.isLoading
+                      ? null
+                      : () => context.read<LoginProvider>().login(context),
+                ),
+
+                if (provider.isLoading) ...[
+                  SizedBox(height: height * 0.02),
+                  const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryRed,
+                    ),
+                  ),
+                ],
+
+                SizedBox(height: height * 0.03),
+
+                Row(
                   children: [
-                    SizedBox(height: height * 0.02),
-
-                    // Header
-                    Center(
-                      child: Text(
-                        'Login',
-                        style: TextStyle(
-                          fontSize: width * 0.058,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                    const Expanded(
+                      child: Divider(
+                        thickness: 1.5,
+                        color: Color.fromARGB(255, 209, 201, 201),
                       ),
                     ),
 
-                    SizedBox(height: height * 0.02),
-
-                    // Logo
-                    SizedBox(
-                      height: height * 0.18,
-                      width: width * 0.4,
-                      child: Image.asset(
-                        'assets/images/blood drop.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.water_drop,
-                          size: width * 0.25,
-                          color: AppColors.primaryRed,
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(height: height * 0.02),
-
-                    // Welcome Back
-                    Center(
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: width * 0.02),
                       child: Text(
-                        'Welcome Back',
+                        'or continue with',
                         style: TextStyle(
-                          fontSize: width * 0.052,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(height: height * 0.005),
-
-                    Center(
-                      child: Text(
-                        'Login to continue',
-                        style: TextStyle(
-                          fontSize: width * 0.035,
                           color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
+                          fontSize: width * 0.033,
                         ),
                       ),
                     ),
 
-                    SizedBox(height: height * 0.035),
-
-                    // Email
-                    CustomTextField(
-                      controller: provider.emailController,
-                      hintText: 'Email or Phone Number',
-                      prefixIcon: Icons.email_outlined,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      validator: provider.validateEmailOrPhone,
-                    ),
-
-                    SizedBox(height: height * 0.02),
-
-                    // Password
-                    CustomTextField(
-                      controller: provider.passwordController,
-                      hintText: 'Password',
-                      prefixIcon: Icons.lock_outline_rounded,
-                      isPassword: true,
-                      textInputAction: TextInputAction.done,
-                      validator: provider.validatePassword,
-                    ),
-
-                    // Forgot Password
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ForgotPasswordScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'Forgot Password?',
-                          style: TextStyle(
-                            fontSize: width * 0.037,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryRed,
-                          ),
-                        ),
+                    const Expanded(
+                      child: Divider(
+                        thickness: 1.5,
+                        color: Color.fromARGB(255, 209, 201, 201),
                       ),
                     ),
-
-                    SizedBox(height: height * 0.008),
-
-                    // Login Button
-                    CustomPrimaryButton(
-                      text: provider.isLoading ? 'Logging in...' : 'Login',
-                      onTap: provider.isLoading
-                          ? null
-                          : () => context.read<LoginProvider>().login(context),
-                    ),
-
-                    if (provider.isLoading) ...[
-                      SizedBox(height: height * 0.02),
-                      const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primaryRed,
-                        ),
-                      ),
-                    ],
-
-                    SizedBox(height: height * 0.03),
-
-                    // Divider
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Divider(
-                            thickness: 1.5,
-                            color: Color.fromARGB(255, 209, 201, 201),
-                          ),
-                        ),
-
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width * 0.02,
-                          ),
-                          child: Text(
-                            'or continue with',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: width * 0.033,
-                            ),
-                          ),
-                        ),
-
-                        const Expanded(
-                          child: Divider(
-                            thickness: 1.5,
-                            color: Color.fromARGB(255, 209, 201, 201),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: height * 0.025),
-
-                    // Social buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _SocialButton(
-                            iconPath: 'assets/images/google.png',
-                            label: 'Google',
-                            onTap: () => context
-                                .read<LoginProvider>()
-                                .loginWithGoogle(context),
-                          ),
-                        ),
-
-                        SizedBox(width: width * 0.03),
-
-                        Expanded(
-                          child: _SocialButton(
-                            iconPath: 'assets/images/facebook.png',
-                            label: 'Facebook',
-                            onTap: () => context
-                                .read<LoginProvider>()
-                                .loginWithFacebook(context),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: height * 0.03),
-
-                    // Create Account
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          "Don't have an account?",
-                          style: TextStyle(
-                            color: AppColors.normalText,
-                            fontSize: width * 0.037,
-                          ),
-                        ),
-
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const SignUpScreen(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            'Create Account',
-                            style: TextStyle(
-                              fontSize: width * 0.037,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primaryRed,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: height * 0.02),
                   ],
                 ),
-              ),
+
+                SizedBox(height: height * 0.025),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SocialButton(
+                        iconPath: 'assets/images/google.png',
+                        label: 'Google',
+                        onTap: () => context
+                            .read<LoginProvider>()
+                            .loginWithGoogle(context),
+                      ),
+                    ),
+
+                    SizedBox(width: width * 0.03),
+
+                    Expanded(
+                      child: _SocialButton(
+                        iconPath: 'assets/images/facebook.png',
+                        label: 'Facebook',
+                        onTap: () => context
+                            .read<LoginProvider>()
+                            .loginWithFacebook(context),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: height * 0.03),
+
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      "Don't have an account?",
+                      style: TextStyle(
+                        color: AppColors.normalText,
+                        fontSize: width * 0.037,
+                      ),
+                    ),
+
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SignUpScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'Create Account',
+                        style: TextStyle(
+                          fontSize: width * 0.037,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryRed,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: height * 0.02),
+              ],
             ),
           ),
         ),
@@ -283,7 +264,6 @@ class _LoginView extends StatelessWidget {
   }
 }
 
-/// Responsive Social Button
 class _SocialButton extends StatelessWidget {
   final String iconPath;
   final String label;

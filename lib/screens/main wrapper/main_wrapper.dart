@@ -24,7 +24,6 @@ class MainWrapperScreen extends StatelessWidget {
 class _MainWrapperView extends StatelessWidget {
   const _MainWrapperView();
 
-  // 5 Screens
   static const List<Widget> _screens = [
     HomeScreen(),
     FindDonorsScreen(),
@@ -36,9 +35,7 @@ class _MainWrapperView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MainWrapperProvider>();
-    final bool desktop = Responsive.isDesktop(context);
 
-    // ── Core page content ──
     final Widget pageBody = PageView(
       controller: provider.pageController,
       onPageChanged: (index) =>
@@ -52,46 +49,14 @@ class _MainWrapperView extends StatelessWidget {
       onTap: (index) => context.read<MainWrapperProvider>().changeTab(index),
     );
 
-    // ── Mobile: exactly as before ──
-    if (!desktop) {
-      return Scaffold(
-        backgroundColor: AppColors.backgroundWhite,
-        body: pageBody,
-        bottomNavigationBar: bottomBar,
-      );
-    }
-
-    // ── Desktop: centered phone-width column ──
     return Scaffold(
-      backgroundColor: AppColors.backgroundOffWhite,
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(
-            maxWidth: Responsive.maxContentWidth,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.backgroundWhite,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 0),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Expanded(child: pageBody),
-              bottomBar,
-            ],
-          ),
-        ),
-      ),
+      backgroundColor: AppColors.backgroundWhite,
+      body: pageBody,
+      bottomNavigationBar: bottomBar,
     );
   }
 }
 
-/// Custom Bottom Navigation Bar
 class _CustomBottomBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;

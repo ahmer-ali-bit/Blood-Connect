@@ -20,7 +20,6 @@ class FindDonorsScreen extends StatelessWidget {
 class _FindDonorsView extends StatelessWidget {
   const _FindDonorsView();
 
-  /// Request + optional full user profile (with image)
   static Future<Map<String, String>> buildDonorMap(
     Map<String, dynamic> req,
   ) async {
@@ -65,7 +64,6 @@ class _FindDonorsView extends StatelessWidget {
             'lastDonation': data['lastDonation']?.toString() ?? '',
             'totalDonations': data['totalDonations']?.toString() ?? '',
             'donorSince': data['donorSince']?.toString() ?? '',
-            // 🟢 REAL PROFILE PICTURE (Base64 / URL)
             'image': data['image']?.toString() ?? '',
             'hospitalName': donorMap['hospitalName'] ?? '',
             'units': donorMap['units'] ?? '',
@@ -94,7 +92,7 @@ class _FindDonorsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: height * 0.018),
+              SizedBox(height: height * 0.015),
               Text(
                 'Find Donors',
                 style: TextStyle(
@@ -106,28 +104,37 @@ class _FindDonorsView extends StatelessWidget {
               SizedBox(height: height * 0.008),
               Text(
                 'Help others — open blood requests near you',
-                style: TextStyle(fontSize: width * 0.033, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: width * 0.033,
+                  color: AppColors.textSecondary,
+                ),
               ),
               SizedBox(height: height * 0.02),
 
               Row(
                 children: [
-                  _Chip(
-                    label: 'All',
-                    selected: provider.selectedTab == OthersRequestTab.all,
-                    onTap: () => provider.changeTab(OthersRequestTab.all),
+                  Expanded(
+                    child: _Chip(
+                      label: 'All',
+                      selected: provider.selectedTab == OthersRequestTab.all,
+                      onTap: () => provider.changeTab(OthersRequestTab.all),
+                    ),
                   ),
                   SizedBox(width: width * 0.02),
-                  _Chip(
-                    label: 'Urgent',
-                    selected: provider.selectedTab == OthersRequestTab.urgent,
-                    onTap: () => provider.changeTab(OthersRequestTab.urgent),
+                  Expanded(
+                    child: _Chip(
+                      label: 'Urgent',
+                      selected: provider.selectedTab == OthersRequestTab.urgent,
+                      onTap: () => provider.changeTab(OthersRequestTab.urgent),
+                    ),
                   ),
                   SizedBox(width: width * 0.02),
-                  _Chip(
-                    label: 'Normal',
-                    selected: provider.selectedTab == OthersRequestTab.normal,
-                    onTap: () => provider.changeTab(OthersRequestTab.normal),
+                  Expanded(
+                    child: _Chip(
+                      label: 'Normal',
+                      selected: provider.selectedTab == OthersRequestTab.normal,
+                      onTap: () => provider.changeTab(OthersRequestTab.normal),
+                    ),
                   ),
                 ],
               ),
@@ -190,9 +197,6 @@ class _FindDonorsView extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// Card that loads requester profile image
-// ─────────────────────────────────────────────
 class _RequestCardWithProfile extends StatefulWidget {
   final Map<String, dynamic> req;
   final String subtitle;
@@ -264,7 +268,6 @@ class _RequestCardWithProfileState extends State<_RequestCardWithProfile> {
   }
 }
 
-// ─────────────────────────────────────────────
 class _Chip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -285,6 +288,7 @@ class _Chip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        width: double.infinity,
         padding: EdgeInsets.symmetric(
           horizontal: width * 0.035,
           vertical: height * 0.01,
@@ -298,6 +302,7 @@ class _Chip extends StatelessWidget {
         ),
         child: Text(
           label,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: width * 0.033,
             fontWeight: FontWeight.w600,
@@ -309,7 +314,6 @@ class _Chip extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
 class _RequestCard extends StatelessWidget {
   final String bloodGroup;
   final String hospital;
@@ -342,7 +346,6 @@ class _RequestCard extends StatelessWidget {
     final height = size.height;
     final bool hasPhone = phone.isNotEmpty;
 
-    // 🟢 Other user's profile picture
     final imageProvider = ProfileImageHelper.resolve(savedImage: imageStr);
 
     return Material(
@@ -359,7 +362,6 @@ class _RequestCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // 🟢 AVATAR (not water drop only)
               CircleAvatar(
                 radius: width * 0.06,
                 backgroundColor: AppColors.lightRed,

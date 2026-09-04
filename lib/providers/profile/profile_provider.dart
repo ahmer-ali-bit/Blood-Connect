@@ -61,19 +61,16 @@ class ProfileProvider extends ChangeNotifier {
     'image': '',
   };
 
-  // 🟢 CONSTRUCTOR WITH AUTO-FETCH LISTENER
   ProfileProvider() {
     fetchUserData();
 
-    // 🟢 LISTEN TO AUTH CHANGES (Login/Logout detect karke auto-data reload)
     FirebaseAuth.instance.authStateChanges().listen((User? user) {
       if (user != null) {
-        fetchUserData(); // User login hote hi Firestore se real data load hoga
+        fetchUserData();
       }
     });
   }
 
-  // 🔹 FETCH USER DATA FROM FIRESTORE
   Future<void> fetchUserData() async {
     _isFetching = true;
     notifyListeners();
@@ -137,7 +134,6 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🔹 IMAGE PICKER
   Future<void> pickFromGallery() async {
     try {
       final XFile? file = await _picker.pickImage(
@@ -176,7 +172,6 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🟢 SAVE PROFILE TO FIRESTORE
   Future<void> saveProfileChanges(BuildContext context) async {
     if (!(editFormKey.currentState?.validate() ?? false)) return;
 
@@ -194,7 +189,6 @@ class ProfileProvider extends ChangeNotifier {
         imageBase64 = base64Encode(bytes);
       }
 
-      // Firestore Update
       await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
@@ -251,20 +245,18 @@ class ProfileProvider extends ChangeNotifier {
   }
 
   Future<void> logout(BuildContext context) async {
-    // 🟢 STEP 1: Sabhi Firestore Streams pehle SAFELY CANCEL karein
     _safeResetStreams(context);
 
-    // 🟢 STEP 2: 300ms delay - Native cleanup complete hone dein
+    // Brief delay to let stream subscriptions finish cancelling before
+    // Firebase sign-out releases the auth listener.
     await Future.delayed(const Duration(milliseconds: 300));
 
-    // 🟢 STEP 3: Ab safely Firebase Sign Out karein
     try {
       await AuthServices.logout();
     } catch (e) {
       debugPrint('Firebase logout error: $e');
     }
 
-    // 🟢 STEP 4: Local Profile State Reset
     _profileImage = null;
     userData = {
       'name': 'Loading...',
@@ -282,7 +274,6 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🟢 Safe stream reset helper method
   void _safeResetStreams(BuildContext context) {
     try {
       context.read<RequestsProvider>().resetOnLogout();

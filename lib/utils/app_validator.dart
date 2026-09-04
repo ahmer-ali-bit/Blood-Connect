@@ -1,7 +1,6 @@
 class AppValidators {
   AppValidators._();
 
-  // 1. 👤 Full Name Validator
   static String? validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your full name';
@@ -15,7 +14,6 @@ class AppValidators {
     return null;
   }
 
-  // 2. 📧📱 Detailed Email or Phone Validator
   static String? validateDetailedEmailOrPhone(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Email or Phone Number is required';
@@ -68,7 +66,6 @@ class AppValidators {
     return null;
   }
 
-  // 3. 🔒 Detailed Password Validator
   static String? validateDetailedPassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Password is required';
@@ -92,7 +89,6 @@ class AppValidators {
     return null;
   }
 
-  // 4. 🔐 Confirm Password Validator
   static String? validateConfirmPassword(
     String? value,
     String originalPassword,
@@ -106,7 +102,6 @@ class AppValidators {
     return null;
   }
 
-  // 5. 🎂 Age Validator (🟢 THIS WAS MISSING)
   static String? validateAge(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your age';
@@ -121,7 +116,6 @@ class AppValidators {
     return null;
   }
 
-  // 6. 🏥 Hospital Name Validator
   static String? validateHospitalName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter hospital name';
@@ -132,7 +126,6 @@ class AppValidators {
     return null;
   }
 
-  // 7. 📍 Location / Address Validator
   static String? validateLocation(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter or select location';
@@ -140,7 +133,6 @@ class AppValidators {
     return null;
   }
 
-  // 8. 📧 Simple Email Validator
   static String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your email address';
@@ -155,7 +147,6 @@ class AppValidators {
     return null;
   }
 
-  // 9. 🔢 OTP Code Validator
   static String? validateOTP(String? value, {int length = 6}) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter the OTP';

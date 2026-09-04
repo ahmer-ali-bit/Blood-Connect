@@ -9,7 +9,6 @@ class CommunityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Agar main.dart mein registered nahi hai to provider yahan create hoga
     return ChangeNotifierProvider(
       create: (_) => CommunityProvider(),
       child: const _CommunityView(),
@@ -47,7 +46,7 @@ class _CommunityView extends StatelessWidget {
                   color: AppColors.textPrimary,
                 ),
               ),
-              SizedBox(height: height * 0.005),
+              SizedBox(height: height * 0.008),
               Text(
                 'Connect with Patient Welfare Society (PWS)®️',
                 style: TextStyle(
@@ -72,7 +71,7 @@ class _CommunityView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(width * 0.04),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryRed.withOpacity(0.3),
+                      color: AppColors.primaryRed.withValues(alpha: 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -101,7 +100,7 @@ class _CommunityView extends StatelessWidget {
                       'Join our official platforms to stay updated with latest campaigns, blood drives, and welfare activities.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         fontSize: width * 0.03,
                         height: 1.4,
                       ),
@@ -130,12 +129,13 @@ class _CommunityView extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: width * 0.03,
                 crossAxisSpacing: width * 0.03,
-                childAspectRatio: 1.02, // ✅ Safe aspect ratio (no overflow)
+                childAspectRatio: Responsive.isDesktop(context) ? 2.04 : 1.02,
                 children: [
                   _SocialCard(
                     title: 'WhatsApp',
                     subtitle: 'Join Channel',
-                    icon: Icons.chat_bubble_rounded,
+                    imageAsset:
+                        'assets/images/whatsapp.png', // ✅ WhatsApp Image
                     brandColor: const Color(0xFF25D366),
                     onTap: () =>
                         provider.openSocialLink(context, provider.whatsapp),
@@ -143,7 +143,7 @@ class _CommunityView extends StatelessWidget {
                   _SocialCard(
                     title: 'Facebook',
                     subtitle: 'Official Page',
-                    icon: Icons.facebook_rounded,
+                    icon: Icons.facebook_rounded, // Facebook default icon
                     brandColor: const Color(0xFF1877F2),
                     onTap: () =>
                         provider.openSocialLink(context, provider.fbPage),
@@ -151,7 +151,8 @@ class _CommunityView extends StatelessWidget {
                   _SocialCard(
                     title: 'FB Group',
                     subtitle: 'Community',
-                    icon: Icons.groups_rounded,
+                    imageAsset:
+                        'assets/images/fb_group.png', // ✅ FB Group Image
                     brandColor: const Color(0xFF1877F2),
                     onTap: () =>
                         provider.openSocialLink(context, provider.fbGroup),
@@ -159,7 +160,7 @@ class _CommunityView extends StatelessWidget {
                   _SocialCard(
                     title: 'YouTube',
                     subtitle: 'Watch Videos',
-                    icon: Icons.play_circle_fill_rounded,
+                    imageAsset: 'assets/images/youtube.png', // ✅ YouTube Image
                     brandColor: const Color(0xFFFF0000),
                     onTap: () =>
                         provider.openSocialLink(context, provider.youtube),
@@ -167,7 +168,8 @@ class _CommunityView extends StatelessWidget {
                   _SocialCard(
                     title: 'Instagram',
                     subtitle: 'Photos & Reels',
-                    icon: Icons.camera_alt_rounded,
+                    imageAsset:
+                        'assets/images/instagram.png', // ✅ Instagram Image
                     brandColor: const Color(0xFFE1306C),
                     onTap: () =>
                         provider.openSocialLink(context, provider.instagram),
@@ -175,7 +177,7 @@ class _CommunityView extends StatelessWidget {
                   _SocialCard(
                     title: 'TikTok',
                     subtitle: 'Short Videos',
-                    icon: Icons.music_note_rounded,
+                    imageAsset: 'assets/images/tiktok.png', // ✅ TikTok Image
                     brandColor: const Color(0xFF000000),
                     onTap: () =>
                         provider.openSocialLink(context, provider.tiktok),
@@ -193,29 +195,34 @@ class _CommunityView extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// 🟢 REUSABLE SOCIAL MEDIA CARD (Overflow-Proof)
+// 🟢 REUSABLE SOCIAL MEDIA CARD (With Image & Icon Support)
 // ─────────────────────────────────────────────
 class _SocialCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final IconData icon;
+  final IconData? icon;
+  final String? imageAsset;
   final Color brandColor;
   final VoidCallback onTap;
 
   const _SocialCard({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    this.icon,
+    this.imageAsset,
     required this.brandColor,
     required this.onTap,
-  });
+  }) : assert(
+         icon != null || imageAsset != null,
+         'Ya icon provide karein ya imageAsset',
+       );
 
   @override
   Widget build(BuildContext context) {
     final width = Responsive.mobileSize(context).width;
 
     return Material(
-      color: brandColor.withOpacity(0.08),
+      color: brandColor.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(width * 0.035),
       child: InkWell(
         onTap: onTap,
@@ -226,24 +233,53 @@ class _SocialCard extends StatelessWidget {
             vertical: width * 0.03,
           ),
           decoration: BoxDecoration(
-            border: Border.all(color: brandColor.withOpacity(0.2)),
+            border: Border.all(color: brandColor.withValues(alpha: 0.2)),
             borderRadius: BorderRadius.circular(width * 0.035),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Icon Container
+              // ── Icon/Image Container ──
               Container(
-                padding: EdgeInsets.all(width * 0.02),
+                padding: EdgeInsets.all(width * 0.018),
                 decoration: BoxDecoration(
-                  color: brandColor.withOpacity(0.15),
+                  color: imageAsset != null
+                      ? Colors.white
+                      : brandColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
+                  boxShadow: imageAsset != null
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
                 ),
-                child: Icon(icon, color: brandColor, size: width * 0.065),
+                child: SizedBox(
+                  width: width * 0.065,
+                  height: width * 0.065,
+                  child: Center(
+                    child: imageAsset != null
+                        ? Image.asset(
+                            imageAsset!,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Icon(
+                                Icons.broken_image_rounded,
+                                color: brandColor,
+                                size: width * 0.05,
+                              );
+                            },
+                          )
+                        : Icon(icon, color: brandColor, size: width * 0.055),
+                  ),
+                ),
               ),
 
-              // Text Information
+              // ── Text Information ──
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,

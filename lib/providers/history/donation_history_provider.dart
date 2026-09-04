@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class DonationHistoryProvider extends ChangeNotifier {
-  /// Jis user ki history dikhani hai (self ya dusra donor)
   final String targetUserId;
 
   List<Map<String, dynamic>> _donations = [];
@@ -51,8 +50,8 @@ class DonationHistoryProvider extends ChangeNotifier {
     _sub?.cancel();
     _sub = DonationService.streamDonationsByUser(uid).listen(
       (list) {
-        // 🟢 Data aaye to rakho — empty se pehle wali list mat mitao blindly
-        // (sirf pehli load ke baad empty valid hai)
+        // Only replace with empty after the first successful load to avoid
+        // a flash-of-empty-list while the stream reconnects.
         _donations = list;
         _isLoading = false;
         _error = null;
@@ -61,7 +60,6 @@ class DonationHistoryProvider extends ChangeNotifier {
       },
       onError: (e, st) {
         debugPrint('DonationHistory stream error: $e');
-        // 🟢 Agar pehle data aa chuka tha, clear mat karo (flash empty fix)
         if (!_hasLoadedOnce) {
           _donations = [];
         }

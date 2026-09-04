@@ -15,7 +15,6 @@ class ProfileSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Global ProfileProvider from main.dart — local provider mat banao
     return const _ProfileSettingsView();
   }
 }
@@ -40,9 +39,8 @@ class _ProfileSettingsView extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
           child: Column(
             children: [
-              SizedBox(height: height * 0.02),
+              SizedBox(height: height * 0.015),
 
-              // ── Title ──
               Text(
                 'Profile & Settings',
                 style: TextStyle(
@@ -54,7 +52,6 @@ class _ProfileSettingsView extends StatelessWidget {
 
               SizedBox(height: height * 0.035),
 
-              // ── User header → My Profile ──
               InkWell(
                 borderRadius: BorderRadius.circular(width * 0.04),
                 onTap: () {
@@ -135,7 +132,6 @@ class _ProfileSettingsView extends StatelessWidget {
               const Divider(color: AppColors.borderGrey, thickness: 1),
               SizedBox(height: height * 0.01),
 
-              // ── Account ──
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -179,7 +175,6 @@ class _ProfileSettingsView extends StatelessWidget {
               const Divider(color: AppColors.borderGrey, thickness: 1),
               SizedBox(height: height * 0.01),
 
-              // ── Support ──
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -247,7 +242,6 @@ class _ProfileSettingsView extends StatelessWidget {
 
               SizedBox(height: height * 0.04),
 
-              // ── Logout ──
               SizedBox(
                 width: double.infinity,
                 child: TextButton(
@@ -304,7 +298,6 @@ class _ProfileSettingsView extends StatelessWidget {
               onPressed: () async {
                 Navigator.pop(ctx);
 
-                // Firebase + local profile clear
                 await context.read<ProfileProvider>().logout(context);
 
                 if (!context.mounted) return;
@@ -330,9 +323,6 @@ class _ProfileSettingsView extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// Settings row tile
-// ─────────────────────────────────────────────
 class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;

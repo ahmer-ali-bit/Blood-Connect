@@ -11,15 +11,12 @@ class LoginProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  // 🟢 1. FIXED: Added validateEmailOrPhone getter
   String? validateEmailOrPhone(String? value) =>
       AppValidators.validateDetailedEmailOrPhone(value);
 
-  // 🟢 2. Password Validator
   String? validatePassword(String? value) =>
       AppValidators.validateDetailedPassword(value);
 
-  // 🟢 3. EMAIL & PASSWORD LOGIN
   Future<void> login(BuildContext context) async {
     final bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
@@ -55,14 +52,13 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
-  // 🟢 4. GOOGLE SIGN-IN
   Future<void> loginWithGoogle(BuildContext context) async {
     _isLoading = true;
     notifyListeners();
 
     try {
       final cred = await AuthServices.signInWithGoogle();
-      if (cred == null) return; // User cancelled
+      if (cred == null) return;
 
       if (!context.mounted) return;
       _showSnackBar(context, 'Signed in with Google!', Colors.green);
@@ -85,7 +81,6 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
-  // 🟢 5. FIXED: Added loginWithFacebook (Placeholder)
   Future<void> loginWithFacebook(BuildContext context) async {
     _showSnackBar(context, 'Facebook Sign-In coming soon!', Colors.orange);
   }

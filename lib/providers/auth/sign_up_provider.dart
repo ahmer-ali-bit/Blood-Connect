@@ -23,10 +23,8 @@ class SignUpProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🟢 1. VALIDATORS (Screen me error fix karne ke liye)
   String? validateName(String? v) => AppValidators.validateName(v);
 
-  // 🟢 FIXED: validateEmailOrPhone getter added!
   String? validateEmailOrPhone(String? v) =>
       AppValidators.validateDetailedEmailOrPhone(v);
 
@@ -36,9 +34,7 @@ class SignUpProvider extends ChangeNotifier {
   String? validateConfirmPassword(String? v) =>
       AppValidators.validateConfirmPassword(v, passwordController.text);
 
-  // 🟢 2. REAL FIREBASE SIGN UP
   Future<void> signUp(BuildContext context) async {
-    // 1) Terms Check
     if (!_isTermsAgreed) {
       _showSnackBar(
         context,
@@ -49,11 +45,9 @@ class SignUpProvider extends ChangeNotifier {
       return;
     }
 
-    // 2) Form Validation Check
     final bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
-    // 3) Start Loading
     _isLoading = true;
     notifyListeners();
 

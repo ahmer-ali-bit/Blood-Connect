@@ -22,7 +22,6 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    // 🔹 Smooth Fade-in Animation
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
@@ -32,7 +31,6 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // 🔹 Auto Navigate after 3 seconds
     _navigateToNextScreen();
   }
 
@@ -47,7 +45,8 @@ class _SplashScreenState extends State<SplashScreen>
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => isLoggedIn ? const MainWrapperScreen() : const LoginScreen(),
+        builder: (_) =>
+            isLoggedIn ? const MainWrapperScreen() : const LoginScreen(),
       ),
     );
   }
@@ -66,117 +65,96 @@ class _SplashScreenState extends State<SplashScreen>
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SizedBox(
-            height: height,
-            width: width,
-            child: Stack(
-          children: [
-            // -------------------------------------------------------------
-            // 1️⃣ CENTER CONTENT (Logo, App Name, Subtitle)
-            // -------------------------------------------------------------
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: Align(
-                alignment: const Alignment(0, -0.15),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: width * 0.08),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // 🩸 Blood Drop Logo Image
-                      SizedBox(
-                        height: height * 0.16,
-                        width: width * 0.35,
-                        child: Image.asset(
-                          'assets/images/blood drop.png',
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Icon(
-                            Icons.water_drop_rounded,
-                            size: width * 0.2,
-                            color: AppColors.primaryRed,
-                          ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          FadeTransition(
+            opacity: _fadeAnimation,
+            child: Align(
+              alignment: const Alignment(0, -0.15),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: width * 0.08),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      height: height * 0.16,
+                      width: width * 0.35,
+                      child: Image.asset(
+                        'assets/images/blood drop.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => Icon(
+                          Icons.water_drop_rounded,
+                          size: width * 0.2,
+                          color: AppColors.primaryRed,
                         ),
                       ),
+                    ),
 
-                      SizedBox(height: height * 0.025),
+                    SizedBox(height: height * 0.025),
 
-                      // 🅰️ Title: BloodConnect ("Blood" Red, "Connect" Black)
-                      RichText(
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontSize: width * 0.075,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
-                          ),
-                          children: const [
-                            TextSpan(
-                              text: 'Blood',
-                              style: TextStyle(color: AppColors.primaryRed),
-                            ),
-                            TextSpan(
-                              text: 'Connect',
-                              style: TextStyle(color: AppColors.textPrimary),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: height * 0.012),
-
-                      // 📝 Tagline Subtitle
-                      Text(
-                        'Be a donor. Be someone’s hope.',
-                        textAlign: TextAlign.center,
+                    RichText(
+                      text: TextSpan(
                         style: TextStyle(
-                          fontSize: width * 0.035,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
+                          fontSize: width * 0.075,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -0.5,
                         ),
+                        children: const [
+                          TextSpan(
+                            text: 'Blood',
+                            style: TextStyle(color: AppColors.primaryRed),
+                          ),
+                          TextSpan(
+                            text: 'Connect',
+                            style: TextStyle(color: AppColors.textPrimary),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+                    ),
 
-            // -------------------------------------------------------------
-            // 2️⃣ BOTTOM RED WAVE GRAPHIC (splash.png)
-            // -------------------------------------------------------------
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: SizedBox(
-                width: width,
-                height: height * 0.28,
-                child: Image.asset(
-                  'assets/images/splash.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) {
-                    // Fallback Clipper Curve
-                    return ClipPath(
-                      clipper: _BottomWaveClipper(),
-                      child: Container(color: AppColors.primaryRed),
-                    );
-                  },
+                    SizedBox(height: height * 0.012),
+
+                    Text(
+                      'Be a donor. Be someone’s hope.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: width * 0.035,
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: SizedBox(
+              width: width,
+              height: height * 0.28,
+              child: Image.asset(
+                'assets/images/splash.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) {
+                  return ClipPath(
+                    clipper: _BottomWaveClipper(),
+                    child: Container(color: AppColors.primaryRed),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
-    ),
-  ),
-);
+    );
   }
 }
 
-// =====================================================
-// 🎨 Fallback Custom Wave Clipper (Fixed)
-// =====================================================
 class _BottomWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -190,7 +168,7 @@ class _BottomWaveClipper extends CustomClipper<Path> {
       firstControlPoint.dx,
       firstControlPoint.dy,
       firstEndPoint.dx,
-      firstEndPoint.dy, // 👈 Fixed
+      firstEndPoint.dy,
     );
 
     path.lineTo(size.width, size.height);

@@ -30,16 +30,12 @@ class _NotificationSettingsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SafeArea(
-            child: Column(
+      body: SafeArea(
+        child: Column(
           children: [
-            // ── Header ──
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: width * 0.04,
+                horizontal: width * 0.05,
                 vertical: height * 0.01,
               ),
               child: Row(
@@ -68,7 +64,6 @@ class _NotificationSettingsView extends StatelessWidget {
                   children: [
                     SizedBox(height: height * 0.015),
 
-                    // ── Master Push ──
                     _SectionCard(
                       children: [
                         _ToggleTile(
@@ -85,7 +80,6 @@ class _NotificationSettingsView extends StatelessWidget {
 
                     SizedBox(height: height * 0.025),
 
-                    // ── Alert Types ──
                     Text(
                       'Alert Types',
                       style: TextStyle(
@@ -157,7 +151,6 @@ class _NotificationSettingsView extends StatelessWidget {
 
                     SizedBox(height: height * 0.025),
 
-                    // ── Channels ──
                     Text(
                       'Other Channels',
                       style: TextStyle(
@@ -194,7 +187,6 @@ class _NotificationSettingsView extends StatelessWidget {
 
                     SizedBox(height: height * 0.02),
 
-                    // Info note
                     Container(
                       width: double.infinity,
                       padding: EdgeInsets.all(width * 0.035),
@@ -245,9 +237,7 @@ class _NotificationSettingsView extends StatelessWidget {
           ],
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 
   Widget _divider(double width) {
@@ -262,7 +252,6 @@ class _NotificationSettingsView extends StatelessWidget {
   }
 }
 
-// ── Card wrapper ──
 class _SectionCard extends StatelessWidget {
   final List<Widget> children;
 
@@ -284,7 +273,6 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-// ── Toggle row ──
 class _ToggleTile extends StatelessWidget {
   final IconData icon;
   final String title;

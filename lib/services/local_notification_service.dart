@@ -5,29 +5,21 @@ class LocalNotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
-  // ═════════════════════════════════════════════
-  // 🚀 INITIALIZE
-  // Call this in main.dart
-  // ═════════════════════════════════════════════
   static Future<void> initialize() async {
-    // Android
     const AndroidInitializationSettings androidInit =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    // iOS
     const DarwinInitializationSettings iosInit = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
     );
 
-    // Initialization settings
     const InitializationSettings initSettings = InitializationSettings(
       android: androidInit,
       iOS: iosInit,
     );
 
-    // Initialize plugin
     await _plugin.initialize(
       settings: initSettings,
       onDidReceiveNotificationResponse: (NotificationResponse details) {
@@ -35,9 +27,6 @@ class LocalNotificationService {
       },
     );
 
-    // ═════════════════════════════════════════════
-    // 🔔 ANDROID NOTIFICATION CHANNEL
-    // ═════════════════════════════════════════════
     const AndroidNotificationChannel channel = AndroidNotificationChannel(
       'blood_connect_channel',
       'Blood Connect Notifications',
@@ -53,9 +42,6 @@ class LocalNotificationService {
         >()
         ?.createNotificationChannel(channel);
 
-    // ═════════════════════════════════════════════
-    // 🔐 ANDROID 13+ NOTIFICATION PERMISSION
-    // ═════════════════════════════════════════════
     await _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -63,24 +49,17 @@ class LocalNotificationService {
         ?.requestNotificationsPermission();
   }
 
-  // ═════════════════════════════════════════════
-  // 🔔 SHOW POPUP NOTIFICATION
-  // ═════════════════════════════════════════════
   static Future<void> showNotification({
     required String title,
     required String body,
     String type = 'info',
   }) async {
-    // Notification colour
     Color notificationColor = const Color(0xFFD3101B);
 
     if (type == 'urgent') {
       notificationColor = const Color(0xFFD3101B);
     }
 
-    // ═════════════════════════════════════════════
-    // Android notification details
-    // ═════════════════════════════════════════════
     final AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
           'blood_connect_channel',
@@ -93,26 +72,18 @@ class LocalNotificationService {
           styleInformation: BigTextStyleInformation(body),
         );
 
-    // ═════════════════════════════════════════════
-    // iOS notification details
-    // ═════════════════════════════════════════════
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
     );
 
-    // ═════════════════════════════════════════════
-    // Notification details
-    // ═════════════════════════════════════════════
     final NotificationDetails details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
 
-    // ═════════════════════════════════════════════
-    // SHOW NOTIFICATION
-    // ═════════════════════════════════════════════
+    // Use seconds-since-epoch as notification ID to avoid collisions
     await _plugin.show(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title: title,

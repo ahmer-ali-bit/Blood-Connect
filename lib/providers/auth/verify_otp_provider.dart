@@ -5,7 +5,6 @@ class VerifyOtpProvider extends ChangeNotifier {
   String otpCode = "";
   bool _isLoading = false;
 
-  // Timer State
   int _timerSeconds = 45;
   Timer? _timer;
   bool get isTimerActive => _timerSeconds > 0;
@@ -17,7 +16,6 @@ class VerifyOtpProvider extends ChangeNotifier {
     _startTimer();
   }
 
-  // ⏱ Start Countdown Timer
   void _startTimer() {
     _timerSeconds = 60;
     notifyListeners();
@@ -32,21 +30,18 @@ class VerifyOtpProvider extends ChangeNotifier {
     });
   }
 
-  // 🔄 Resend OTP Action
   Future<void> resendOtp(BuildContext context) async {
     if (isTimerActive) return;
 
     _showSnackBar(context, 'New OTP sent to your email/phone.', Colors.green);
-    _startTimer(); // Restart Timer
+    _startTimer();
   }
 
-  // 📥 Update OTP from Pinput
   void setOtp(String code) {
     otpCode = code;
     notifyListeners();
   }
 
-  // ✅ Verify OTP Action
   Future<void> verifyAndContinue(BuildContext context) async {
     if (otpCode.length < 6) {
       _showSnackBar(context, 'Please enter a complete 6-digit OTP', Colors.red);
@@ -57,14 +52,10 @@ class VerifyOtpProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: Firebase / API OTP Verification call
-      await Future.delayed(const Duration(seconds: 2)); // Mock delay
+      await Future.delayed(const Duration(seconds: 2));
 
       if (!context.mounted) return;
       _showSnackBar(context, 'OTP Verified Successfully!', Colors.green);
-
-      // TODO: Navigate to Reset Password or Home Screen
-      // Navigator.pushReplacement(...);
     } catch (e) {
       if (!context.mounted) return;
       _showSnackBar(context, 'Invalid OTP. Please try again.', Colors.red);
@@ -83,7 +74,7 @@ class VerifyOtpProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    _timer?.cancel(); // Memory leak prevent karne ke liye timer cancel
+    _timer?.cancel();
     super.dispose();
   }
 }

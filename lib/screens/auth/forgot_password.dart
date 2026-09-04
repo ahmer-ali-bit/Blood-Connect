@@ -28,16 +28,12 @@ class _ForgotPasswordView extends StatelessWidget {
     final height = size.height;
     final width = size.width;
 
-    // Provider Access
     final provider = context.watch<ForgotPasswordProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-            child: SingleChildScrollView(
+        child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -47,7 +43,6 @@ class _ForgotPasswordView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // 1️⃣ Header Row (Back Button & Title)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -60,20 +55,18 @@ class _ForgotPasswordView extends StatelessWidget {
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      SizedBox(width: width * 0.1), // Right spacing alignment
+                      SizedBox(width: width * 0.1),
                     ],
                   ),
 
                   SizedBox(height: height * 0.04),
 
-                  // 2️⃣ Envelope & Lock Illustration Image
                   SizedBox(
                     height: height * 0.22,
                     child: Image.asset(
-                      'assets/images/forgot_password.png', // Ensure image exists in assets
+                      'assets/images/forgot_password.png',
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
-                        // Fallback icon agar image path miss ho
                         return Icon(
                           Icons.mark_email_unread_outlined,
                           size: height * 0.15,
@@ -85,7 +78,6 @@ class _ForgotPasswordView extends StatelessWidget {
 
                   SizedBox(height: height * 0.03),
 
-                  // 3️⃣ Main Title
                   Text(
                     'Forgot Password?',
                     style: TextStyle(
@@ -97,7 +89,6 @@ class _ForgotPasswordView extends StatelessWidget {
 
                   SizedBox(height: height * 0.012),
 
-                  // 4️⃣ Subtitle Text
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: width * 0.04),
                     child: Text(
@@ -114,7 +105,6 @@ class _ForgotPasswordView extends StatelessWidget {
 
                   SizedBox(height: height * 0.04),
 
-                  // 5️⃣ Email or Phone TextField
                   CustomTextField(
                     controller: provider.emailOrPhoneController,
                     hintText: 'Email',
@@ -126,7 +116,6 @@ class _ForgotPasswordView extends StatelessWidget {
 
                   SizedBox(height: height * 0.035),
 
-                  // 6️⃣ Send Reset Link Button
                   CustomPrimaryButton(
                     text: provider.isLoading
                         ? 'Sending Link...'
@@ -138,7 +127,6 @@ class _ForgotPasswordView extends StatelessWidget {
                               .sendResetLink(context),
                   ),
 
-                  // Loader Indicator when active
                   if (provider.isLoading) ...[
                     SizedBox(height: height * 0.02),
                     const CircularProgressIndicator(
@@ -148,7 +136,6 @@ class _ForgotPasswordView extends StatelessWidget {
 
                   SizedBox(height: height * 0.1),
 
-                  // 7️⃣ Back to Login Option
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -161,7 +148,7 @@ class _ForgotPasswordView extends StatelessWidget {
                       ),
                       GestureDetector(
                         onTap: () {
-                          Navigator.pop(context); // Navigates back to Login
+                          Navigator.pop(context);
                         },
                         child: Text(
                           'Login',
@@ -181,8 +168,6 @@ class _ForgotPasswordView extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }

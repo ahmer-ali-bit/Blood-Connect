@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Notification ka type — icon aur color isi se decide hote hain.
 enum NotificationType {
   bloodRequest,
   requestAccepted,
@@ -10,7 +9,6 @@ enum NotificationType {
   general,
 }
 
-/// Type ke hisaab se icon + color mapping (mockup ke rangon se match karta hai).
 extension NotificationTypeX on NotificationType {
   IconData get icon {
     switch (this) {
@@ -29,21 +27,20 @@ extension NotificationTypeX on NotificationType {
   Color get color {
     switch (this) {
       case NotificationType.bloodRequest:
-        return const Color(0xFFE53935); // red
+        return const Color(0xFFE53935);
       case NotificationType.requestAccepted:
-        return const Color(0xFF1E88E5); // blue
+        return const Color(0xFF1E88E5);
       case NotificationType.donationSuccess:
-        return const Color(0xFF2E9E5B); // green
+        return const Color(0xFF2E9E5B);
       case NotificationType.awareness:
-        return const Color(0xFFEF5350); // soft red
+        return const Color(0xFFEF5350);
       case NotificationType.newDonor:
-        return const Color(0xFF5E35B1); // indigo
+        return const Color(0xFF5E35B1);
       case NotificationType.general:
-        return const Color(0xFF757575); // grey
+        return const Color(0xFF757575);
     }
   }
 
-  /// Icon ke peeche ka halka background.
   Color get softBg => color.withValues(alpha: 0.12);
 
   static NotificationType fromKey(String? key) {
@@ -90,7 +87,6 @@ class NotificationItem {
     );
   }
 
-  /// "2m ago", "1h ago", "2d ago" — mockup jaisa relative time.
   String get timeAgo {
     final diff = DateTime.now().difference(createdAt);
 
@@ -103,7 +99,6 @@ class NotificationItem {
     return '${(diff.inDays / 365).floor()}y ago';
   }
 
-  /// Backend / FCM payload se object banane ke liye.
   factory NotificationItem.fromJson(Map<String, dynamic> json) {
     return NotificationItem(
       id: (json['id'] ?? '').toString(),

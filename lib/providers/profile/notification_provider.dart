@@ -11,7 +11,6 @@ class NotificationProvider extends ChangeNotifier {
   StreamSubscription? _sub;
   StreamSubscription? _authSub;
 
-  // Track already-seen notification IDs to avoid duplicate popups
   final Set<String> _shownIds = {};
   bool _firstLoadDone = false;
 
@@ -48,14 +47,14 @@ class NotificationProvider extends ChangeNotifier {
     _sub?.cancel();
     _sub = NotificationService.streamMyNotifications().listen(
       (list) {
-        // 🟢 Show LOCAL POPUP for NEW notifications
+        // Suppress popups on first load so existing notifications don't
+        // all trigger local alerts at once.
         if (_firstLoadDone) {
           for (final notif in list) {
             final id = notif['id']?.toString() ?? '';
             if (id.isNotEmpty && !_shownIds.contains(id)) {
               _shownIds.add(id);
 
-              // Show popup only for unread new items
               if (notif['isRead'] == false) {
                 LocalNotificationService.showNotification(
                   title: notif['title']?.toString() ?? 'Blood Connect',
@@ -66,7 +65,6 @@ class NotificationProvider extends ChangeNotifier {
             }
           }
         } else {
-          // First load — just track IDs, don't show popup
           for (final notif in list) {
             final id = notif['id']?.toString() ?? '';
             if (id.isNotEmpty) _shownIds.add(id);

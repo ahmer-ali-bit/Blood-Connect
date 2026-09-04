@@ -3,10 +3,6 @@ import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 
-// ─────────────────────────────────────────────
-// Shared models + base screen
-// ─────────────────────────────────────────────
-
 class InfoSection {
   final String? heading;
   final String body;
@@ -32,15 +28,12 @@ class InfoContentScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SafeArea(
-            child: Column(
+      body: SafeArea(
+        child: Column(
           children: [
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: width * 0.04,
+                horizontal: width * 0.05,
                 vertical: height * 0.01,
               ),
               child: Row(
@@ -109,15 +102,9 @@ class InfoContentScreen extends StatelessWidget {
           ],
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }
-
-// ─────────────────────────────────────────────
-// Pages
-// ─────────────────────────────────────────────
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -292,7 +279,7 @@ class AboutBloodConnectScreen extends StatelessWidget {
         InfoSection(
           heading: 'Our Promise',
           body:
-              'Be a donor. Be someone’s hope.\n\n'
+              'Be a donor. Be someone\'s hope.\n\n'
               'We are a connection platform — not a hospital or blood bank. Always donate under proper medical guidance.',
         ),
         InfoSection(

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class DonationHistoryScreen extends StatelessWidget {
-  /// null = current logged-in user
+  // null = current logged-in user
   final String? userId;
   final String? userName;
 
@@ -49,11 +49,8 @@ class _DonationHistoryView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SafeArea(
-            child: Padding(
+      body: SafeArea(
+        child: Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
           child: Column(
             children: [
@@ -166,9 +163,7 @@ class _DonationHistoryView extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }
 

@@ -1,5 +1,5 @@
 import 'package:blood_connect/services/donation_services.dart';
-import 'package:blood_connect/services/notification_service.dart'; // 🟢 Added this import
+import 'package:blood_connect/services/notification_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -12,9 +12,6 @@ class RequestService {
 
   static String? get _uid => _auth.currentUser?.uid;
 
-  // ─────────────────────────────────────────────
-  // 🟢 CREATE REQUEST (With History + Notification)
-  // ─────────────────────────────────────────────
   static Future<void> createRequest({
     required String bloodGroup,
     required String hospitalName,
@@ -40,7 +37,6 @@ class RequestService {
       debugPrint('Profile fetch skip: $e');
     }
 
-    // 1. Create Request
     final docRef = await _firestore.collection(collection).add({
       'bloodGroup': bloodGroup,
       'hospitalName': hospitalName.trim(),
@@ -55,7 +51,6 @@ class RequestService {
       'createdAt': FieldValue.serverTimestamp(),
     });
 
-    // 2. Auto Add to User's Donation History
     try {
       await DonationService.addFromRequest(
         requestId: docRef.id,
@@ -69,7 +64,6 @@ class RequestService {
       debugPrint('Auto donation history add failed: $e');
     }
 
-    // 3. 🟢 Auto Bhejein Sabhi Dusre Users Ko Notifications
     try {
       await NotificationService.notifyOthersAboutNewRequest(
         bloodGroup: bloodGroup,
@@ -82,9 +76,6 @@ class RequestService {
     }
   }
 
-  // ─────────────────────────────────────────────
-  // 🟢 CANCEL REQUEST
-  // ─────────────────────────────────────────────
   static Future<void> cancelRequest(String requestId) async {
     final uid = _uid;
     if (uid == null) throw 'Please login first.';
@@ -99,10 +90,8 @@ class RequestService {
       throw 'You can only cancel your own requests.';
     }
 
-    // 1. Completely delete the request
     await docRef.delete();
 
-    // 2. Delete from linked history
     try {
       await DonationService.deleteByRequestId(requestId);
     } catch (e) {
@@ -110,9 +99,6 @@ class RequestService {
     }
   }
 
-  // ─────────────────────────────────────────────
-  // MY REQUESTS (LOGOUT SAFE STREAM)
-  // ─────────────────────────────────────────────
   static Stream<List<Map<String, dynamic>>> streamMyRequests() async* {
     final uid = _uid;
     if (uid == null) {
@@ -149,9 +135,6 @@ class RequestService {
     }
   }
 
-  // ─────────────────────────────────────────────
-  // OTHERS' REQUESTS (LOGOUT SAFE STREAM)
-  // ─────────────────────────────────────────────
   static Stream<List<Map<String, dynamic>>> streamOthersRequests() async* {
     final uid = _uid;
     if (uid == null) {

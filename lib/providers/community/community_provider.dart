@@ -2,7 +2,6 @@ import 'package:blood_connect/utils/url_helper.dart';
 import 'package:flutter/material.dart';
 
 class CommunityProvider extends ChangeNotifier {
-  // 🟢 PWS Lodhran Real Social Media Links
   final String fbPage = 'https://www.facebook.com/share/14g6ov63oUZ/';
   final String fbGroup = 'https://www.facebook.com/share/g/1JYwJdY5oa/';
   final String instagram =
@@ -13,7 +12,6 @@ class CommunityProvider extends ChangeNotifier {
   final String whatsapp =
       'https://whatsapp.com/channel/0029Vaek44eBKfhwdUTqvO0O';
 
-  /// Link open karne ka universal function
   Future<void> openSocialLink(BuildContext context, String url) async {
     await UrlHelper.openUrl(context, url);
   }

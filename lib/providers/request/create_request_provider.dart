@@ -82,7 +82,7 @@ class CreateRequestProvider extends ChangeNotifier {
         ),
       );
 
-      Navigator.pop(context); // back to Requests list
+      Navigator.pop(context);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

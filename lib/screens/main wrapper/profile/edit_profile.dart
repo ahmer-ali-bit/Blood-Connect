@@ -36,7 +36,10 @@ class _EditProfileView extends StatelessWidget {
           child: Wrap(
             children: [
               Padding(
-                padding: EdgeInsets.only(top: height * 0.02, bottom: height * 0.01),
+                padding: EdgeInsets.only(
+                  top: height * 0.02,
+                  bottom: height * 0.01,
+                ),
                 child: Center(
                   child: Container(
                     width: width * 0.1,
@@ -101,10 +104,7 @@ class _EditProfileView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SafeArea(
+      body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -134,7 +134,6 @@ class _EditProfileView extends StatelessWidget {
 
                 SizedBox(height: height * 0.03),
 
-                // 🟢 SAFE AVATAR
                 Center(
                   child: Stack(
                     clipBehavior: Clip.none,
@@ -407,8 +406,6 @@ class _EditProfileView extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }

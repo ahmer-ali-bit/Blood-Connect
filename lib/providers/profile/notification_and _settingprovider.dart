@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 
 class NotificationSettingsProvider extends ChangeNotifier {
-  // Master
   bool _pushEnabled = true;
 
-  // Alert types
   bool _nearbyRequests = true;
   bool _requestUpdates = true;
   bool _donationReminders = true;
   bool _campaigns = false;
   bool _newDonors = false;
 
-  // Channels
   bool _emailEnabled = true;
   bool _smsEnabled = false;
 
@@ -32,7 +29,8 @@ class NotificationSettingsProvider extends ChangeNotifier {
   void togglePush(bool value) {
     _pushEnabled = value;
 
-    // Master off → baaki alerts bhi disable feel
+    // Turning master toggle off disables all individual alert types;
+    // turning it on restores a sensible default set.
     if (!value) {
       _nearbyRequests = false;
       _requestUpdates = false;
@@ -40,7 +38,6 @@ class NotificationSettingsProvider extends ChangeNotifier {
       _campaigns = false;
       _newDonors = false;
     } else {
-      // default sensible on
       _nearbyRequests = true;
       _requestUpdates = true;
       _donationReminders = true;
@@ -99,8 +96,6 @@ class NotificationSettingsProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: Backend / Firebase save notification preferences
-      // await NotificationService.updateSettings({...});
       await Future.delayed(const Duration(seconds: 1));
 
       _hasChanges = false;

@@ -1,5 +1,6 @@
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/profile/notification_provider.dart';
+import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:blood_connect/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 
@@ -8,7 +9,6 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Uses global singleton instance
     return const _NotificationView();
   }
 }
@@ -18,8 +18,9 @@ class _NotificationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final size = Responsive.mobileSize(context);
+    final height = size.height;
+    final width = size.width;
     final provider = NotificationProvider.instance;
 
     return Scaffold(
@@ -29,22 +30,20 @@ class _NotificationView extends StatelessWidget {
           children: [
             SizedBox(height: height * 0.01),
 
-            // 🔹 Header
             Padding(
               padding: EdgeInsets.symmetric(horizontal: width * 0.05),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const CustomBackButton(),
-                  const Text(
+                  Text(
                     'Notifications',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: width * 0.048,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  // Mark all read
                   AnimatedBuilder(
                     animation: provider,
                     builder: (context, _) {
@@ -66,7 +65,6 @@ class _NotificationView extends StatelessWidget {
 
             SizedBox(height: height * 0.02),
 
-            // 🔹 Live List
             Expanded(
               child: AnimatedBuilder(
                 animation: provider,
@@ -85,17 +83,17 @@ class _NotificationView extends StatelessWidget {
                     return Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
+                        children: [
                           Icon(
                             Icons.notifications_off_outlined,
-                            size: 60,
+                            size: width * 0.15,
                             color: AppColors.textHint,
                           ),
                           SizedBox(height: 12),
                           Text(
                             'No notifications yet',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: width * 0.04,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -148,13 +146,13 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = Responsive.mobileSize(context).width;
     final bool isRead = notification['isRead'] ?? true;
     final String type = notification['type'] ?? 'info';
 
     Color bgColor = AppColors.backgroundWhite;
-    Color iconBgColor = const Color(0xFFEFF6FF); // light blue
-    Color iconColor = const Color(0xFF3B82F6); // blue
+    Color iconBgColor = const Color(0xFFEFF6FF);
+    Color iconColor = const Color(0xFF3B82F6);
     IconData icon = Icons.info_outline_rounded;
 
     if (type == 'urgent' || type == 'campaign') {
@@ -168,9 +166,7 @@ class _NotificationTile extends StatelessWidget {
     }
 
     if (!isRead) {
-      bgColor = AppColors.lightRed.withValues(
-        alpha: 0.2,
-      ); // Unread row highlight
+      bgColor = AppColors.lightRed.withValues(alpha: 0.2);
     }
 
     return Material(
@@ -202,16 +198,16 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       notification['title'] ?? '',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: width * 0.038,
                         fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       notification['subtitle'] ?? '',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: width * 0.033,
                         color: isRead
                             ? AppColors.textSecondary
                             : AppColors.textPrimary,
@@ -223,8 +219,8 @@ class _NotificationTile extends StatelessWidget {
               SizedBox(width: width * 0.02),
               Text(
                 timeFormatted,
-                style: const TextStyle(
-                  fontSize: 12,
+                style: TextStyle(
+                  fontSize: width * 0.03,
                   color: AppColors.textSecondary,
                 ),
               ),

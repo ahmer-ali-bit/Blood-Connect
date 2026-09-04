@@ -10,9 +10,6 @@ class AuthServices {
   static User? get currentUser => _auth.currentUser;
   static Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // ===========================================================================
-  // SIGN UP
-  // ===========================================================================
   static Future<UserCredential> signUp({
     required String name,
     required String email,
@@ -53,14 +50,10 @@ class AuthServices {
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
     } catch (e) {
-      // PlatformException / generic (ERROR_EMAIL_ALREADY_IN_USE etc.)
       throw _handleAuthException(e);
     }
   }
 
-  // ===========================================================================
-  // LOGIN
-  // ===========================================================================
   static Future<UserCredential> login({
     required String email,
     required String password,
@@ -77,9 +70,6 @@ class AuthServices {
     }
   }
 
-  // ===========================================================================
-  // FORGOT PASSWORD
-  // ===========================================================================
   static Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
@@ -90,9 +80,6 @@ class AuthServices {
     }
   }
 
-  // ===========================================================================
-  // GET USER DATA
-  // ===========================================================================
   static Future<Map<String, dynamic>?> getUserData([String? uid]) async {
     try {
       final String userUid = uid ?? _auth.currentUser?.uid ?? '';
@@ -113,38 +100,30 @@ class AuthServices {
     }
   }
 
-  // ===========================================================================
-  // GOOGLE SIGN-IN
-  // ===========================================================================
   static Future<UserCredential?> signInWithGoogle() async {
     try {
       final GoogleSignIn googleSignIn = GoogleSignIn();
 
-      // 1. Google popup trigger
       final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
       if (googleUser == null) {
-        return null; // User ne cancel kar diya
+        return null;
       }
 
-      // 2. Tokens obtain karein
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
 
-      // 3. OAuth Credential create karein
       final OAuthCredential credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      // 4. Firebase Sign-In
       UserCredential userCredential = await _auth.signInWithCredential(
         credential,
       );
       final User? user = userCredential.user;
 
       if (user != null) {
-        // 5. Firestore Document Check & Create
         final docRef = _firestore.collection('users').doc(user.uid);
         final docSnapshot = await docRef.get();
 
@@ -177,9 +156,6 @@ class AuthServices {
     }
   }
 
-  // ===========================================================================
-  // LOGOUT
-  // ===========================================================================
   static Future<void> logout() async {
     try {
       await GoogleSignIn().signOut();
@@ -187,11 +163,7 @@ class AuthServices {
     await _auth.signOut();
   }
 
-  // ===========================================================================
-  // 🟢 ERROR HANDLER → clean message for SnackBar
-  // ===========================================================================
   static String _handleAuthException(dynamic e) {
-    // FirebaseAuthException
     if (e is FirebaseAuthException) {
       switch (e.code) {
         case 'email-already-in-use':
@@ -223,7 +195,7 @@ class AuthServices {
       }
     }
 
-    // PlatformException / string errors
+    // Fallback: handle PlatformException / string errors
     final String msg = e.toString().toLowerCase();
 
     if (msg.contains('email_already_in_use') ||
@@ -244,7 +216,6 @@ class AuthServices {
       return 'Password is too weak. Use at least 6 characters.';
     }
 
-    // Clean "Exception: " / "PlatformException(...)" noise
     String clean = e.toString();
     clean = clean.replaceAll(RegExp(r'^Exception:\s*'), '');
     clean = clean.replaceAll(RegExp(r'^PlatformException\([^)]*\)\s*'), '');

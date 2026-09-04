@@ -12,9 +12,6 @@ class DonorProfileScreen extends StatelessWidget {
 
   const DonorProfileScreen({super.key, required this.donor, this.onBackTap});
 
-  // ─────────────────────────────────────────────
-  // 🟢 STEP 5: Safe navigator for donor's history
-  // ─────────────────────────────────────────────
   void _openHistory(BuildContext context) {
     final id = donor['id']?.toString().trim() ?? '';
 
@@ -34,10 +31,8 @@ class DonorProfileScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => DonationHistoryScreen(
-          userId: id, // 🟢 Real donor id (not current user)
-          userName: donor['name'],
-        ),
+        builder: (_) =>
+            DonationHistoryScreen(userId: id, userName: donor['name']),
       ),
     );
   }
@@ -54,16 +49,12 @@ class DonorProfileScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SafeArea(
+      body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
           child: Column(
             children: [
-              // 🔹 Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -88,7 +79,6 @@ class DonorProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.02),
 
-              // 🔹 Avatar
               CircleAvatar(
                 radius: width * 0.14,
                 backgroundColor: AppColors.lightRed,
@@ -104,7 +94,6 @@ class DonorProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.018),
 
-              // 🔹 Name
               Text(
                 donor['name'] ?? 'Donor Name',
                 style: TextStyle(
@@ -115,7 +104,6 @@ class DonorProfileScreen extends StatelessWidget {
               ),
               SizedBox(height: height * 0.006),
 
-              // 🔹 Email
               Text(
                 donor['email'] ?? 'donor@email.com',
                 style: TextStyle(
@@ -125,7 +113,6 @@ class DonorProfileScreen extends StatelessWidget {
               ),
               SizedBox(height: height * 0.004),
 
-              // 🔹 Phone
               Text(
                 donor['phone'] ?? '+92 300 1234567',
                 style: TextStyle(
@@ -136,7 +123,6 @@ class DonorProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.015),
 
-              // 🔹 Blood Badge
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: width * 0.04,
@@ -158,21 +144,18 @@ class DonorProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.03),
 
-              // 🔹 Age
               _InfoTile(
                 icon: Icons.person_outline,
                 label: 'Age',
                 value: donor['age'] ?? '25',
               ),
 
-              // 🔹 Gender
               _InfoTile(
                 icon: Icons.wc_outlined,
                 label: 'Gender',
                 value: donor['gender'] ?? 'Female',
               ),
 
-              // 🔹 Last Donation → Opens Donor's History (Safe)
               _InfoTile(
                 icon: Icons.calendar_today_outlined,
                 label: 'Last Donation',
@@ -181,7 +164,6 @@ class DonorProfileScreen extends StatelessWidget {
                 onTap: () => _openHistory(context),
               ),
 
-              // 🔹 Total Donations → Opens Donor's History (Safe)
               _InfoTile(
                 icon: Icons.water_drop_outlined,
                 label: 'Total Donations',
@@ -190,14 +172,12 @@ class DonorProfileScreen extends StatelessWidget {
                 onTap: () => _openHistory(context),
               ),
 
-              // 🔹 Donor Since
               _InfoTile(
                 icon: Icons.badge_outlined,
                 label: 'Donor Since',
                 value: donor['donorSince'] ?? 'Jan 2023',
               ),
 
-              // 🔹 Location
               _InfoTile(
                 icon: Icons.location_on_outlined,
                 label: 'Location',
@@ -206,7 +186,6 @@ class DonorProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.04),
 
-              // 🔹 Call Button
               SizedBox(
                 width: double.infinity,
                 height: height * 0.06,
@@ -241,15 +220,10 @@ class DonorProfileScreen extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }
 
-// =====================================================
-// 📌 Info Tile (Right-aligned + Optional Arrow)
-// =====================================================
 class _InfoTile extends StatelessWidget {
   final IconData icon;
   final String label;

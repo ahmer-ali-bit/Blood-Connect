@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:blood_connect/services/auth_services.dart'; // 👈 AuthService import karein
+import 'package:blood_connect/services/auth_services.dart';
 import 'package:blood_connect/utils/app_validator.dart';
 
 class ForgotPasswordProvider extends ChangeNotifier {
@@ -9,7 +9,6 @@ class ForgotPasswordProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  // 🟢 REAL FIREBASE PASSWORD RESET LINK
   Future<void> sendResetLink(BuildContext context) async {
     final bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
@@ -20,7 +19,6 @@ class ForgotPasswordProvider extends ChangeNotifier {
     try {
       final email = emailOrPhoneController.text.trim();
 
-      // 🟢 Real Firebase Call (Sends email to user's real inbox)
       await AuthServices.sendPasswordResetEmail(email);
 
       if (!context.mounted) return;
@@ -34,11 +32,7 @@ class ForgotPasswordProvider extends ChangeNotifier {
       emailOrPhoneController.clear();
     } catch (e) {
       if (!context.mounted) return;
-      _showSnackBar(
-        context,
-        e.toString(), // 👈 Shows Firebase error if email doesn't exist
-        Colors.red,
-      );
+      _showSnackBar(context, e.toString(), Colors.red);
     } finally {
       _isLoading = false;
       notifyListeners();

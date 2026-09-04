@@ -23,6 +23,7 @@ class DonorsProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   int get innerPageIndex => _innerPageIndex;
   Map<String, String>? get selectedDonor => _selectedDonor;
+  // Only show back button when navigated from a donor card AND viewing detail page.
   bool get showBackButton => _openedFromCard && _innerPageIndex == 1;
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -71,7 +72,6 @@ class DonorsProvider extends ChangeNotifier {
     );
   }
 
-  // 🟢 LOGOUT-SAFE RESET METHOD
   void resetOnLogout() {
     _subscription?.cancel();
     _subscription = null;
@@ -110,6 +110,8 @@ class DonorsProvider extends ChangeNotifier {
     }).toList();
   }
 
+  // Fuzzy-match a search query to a blood group, handling common
+  // misspellings and aliases (e.g. "positive" → "+", "ab" → "AB+").
   String? _matchBloodGroupFromQuery(String query) {
     final cleaned = query
         .replaceAll(' ', '')

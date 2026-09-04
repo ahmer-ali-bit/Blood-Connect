@@ -11,7 +11,6 @@ class DonationService {
 
   static String? get _uid => _auth.currentUser?.uid;
 
-  /// Create Request ke sath auto history
   static Future<void> addFromRequest({
     required String requestId,
     required String bloodGroup,
@@ -58,7 +57,6 @@ class DonationService {
     }
   }
 
-  /// Cancel request → history se delete
   static Future<void> deleteByRequestId(String requestId) async {
     final user = _auth.currentUser;
     if (user == null) return;
@@ -91,7 +89,6 @@ class DonationService {
     }
   }
 
-  /// Kisi bhi user ki history (own + donor profile)
   static Stream<List<Map<String, dynamic>>> streamDonationsByUser(
     String userId,
   ) async* {
@@ -138,7 +135,6 @@ class DonationService {
       }
     } catch (e) {
       debugPrint('streamDonationsByUser error: $e');
-      // empty yield — UI crash nahi
       yield [];
     }
   }

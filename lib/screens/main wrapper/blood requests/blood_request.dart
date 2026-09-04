@@ -10,7 +10,6 @@ class BloodRequestsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Global RequestsProvider (main.dart mein register)
     return const _BloodRequestsView();
   }
 }
@@ -18,9 +17,6 @@ class BloodRequestsScreen extends StatelessWidget {
 class _BloodRequestsView extends StatelessWidget {
   const _BloodRequestsView();
 
-  // ─────────────────────────────────────────────
-  // 🟢 CONFIRM CANCEL DIALOG
-  // ─────────────────────────────────────────────
   void _confirmCancel(BuildContext context, String requestId) {
     final width = Responsive.mobileSize(context).width;
 
@@ -83,7 +79,6 @@ class _BloodRequestsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
 
-      // 🟢 Create Request FAB
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primaryRed,
         onPressed: () {
@@ -100,9 +95,8 @@ class _BloodRequestsView extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
           child: Column(
             children: [
-              SizedBox(height: height * 0.018),
+              SizedBox(height: height * 0.015),
 
-              // ─── Header ───
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -126,7 +120,6 @@ class _BloodRequestsView extends StatelessWidget {
 
               SizedBox(height: height * 0.008),
 
-              // Subtitle
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -140,7 +133,6 @@ class _BloodRequestsView extends StatelessWidget {
 
               SizedBox(height: height * 0.02),
 
-              // ─── Filter Tabs ───
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -170,7 +162,6 @@ class _BloodRequestsView extends StatelessWidget {
 
               SizedBox(height: height * 0.02),
 
-              // ─── Live List ───
               Expanded(
                 child: provider.isLoading
                     ? const Center(
@@ -265,9 +256,6 @@ class _BloodRequestsView extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// FILTER TAB
-// ─────────────────────────────────────────────
 class _FilterTab extends StatelessWidget {
   final String title;
   final bool isActive;
@@ -312,9 +300,6 @@ class _FilterTab extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// REQUEST CARD (with optional Cancel button)
-// ─────────────────────────────────────────────
 class _RequestCard extends StatelessWidget {
   final String bloodGroup;
   final String hospital;
@@ -350,7 +335,6 @@ class _RequestCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Blood Icon
             Container(
               width: width * 0.12,
               height: width * 0.12,
@@ -366,7 +350,6 @@ class _RequestCard extends StatelessWidget {
             ),
             SizedBox(width: width * 0.035),
 
-            // Middle text
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,7 +382,6 @@ class _RequestCard extends StatelessWidget {
               ),
             ),
 
-            // Right side: badge + cancel
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [

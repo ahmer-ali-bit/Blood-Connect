@@ -24,7 +24,6 @@ class CustomPrimaryButton extends StatelessWidget {
     final height = size.height;
     final width = size.width;
 
-    // Desktop/web pe width bahut badi hoti hai — font bounce se bachne ke liye clamp
     final double fontSize = (width * 0.042).clamp(14.0, 18.0);
     final double btnHeight = (height * 0.06).clamp(48.0, 56.0);
     final double loaderSize = (height * 0.025).clamp(18.0, 24.0);

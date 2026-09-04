@@ -12,7 +12,6 @@ import 'package:provider/provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 🟢 Web / macOS / Android / iOS
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const MyApp());
@@ -26,9 +25,7 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => MainWrapperProvider()),
-        ChangeNotifierProvider(
-          create: (_) => ProfileProvider(),
-        ), // sirf ek baar
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
         ChangeNotifierProvider(create: (_) => RequestsProvider()),
         ChangeNotifierProvider(create: (_) => OthersRequestsProvider()),
         ChangeNotifierProvider(create: (_) => DonorsProvider()),
@@ -37,9 +34,7 @@ class MyApp extends StatelessWidget {
         title: 'BloodConnect',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFFD3101B), // app primary red
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD3101B)),
           useMaterial3: true,
         ),
         home: const SplashScreen(),

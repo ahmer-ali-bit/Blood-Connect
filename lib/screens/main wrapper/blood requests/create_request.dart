@@ -43,7 +43,6 @@ class _CreateRequestView extends StatelessWidget {
               children: [
                 SizedBox(height: height * 0.01),
 
-                // Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -62,7 +61,6 @@ class _CreateRequestView extends StatelessWidget {
 
                 SizedBox(height: height * 0.03),
 
-                // 🩸 Blood Group
                 Text(
                   'Select Blood Group',
                   style: TextStyle(
@@ -119,7 +117,6 @@ class _CreateRequestView extends StatelessWidget {
 
                 SizedBox(height: height * 0.03),
 
-                // 🏥 Hospital
                 Text(
                   'Hospital Name',
                   style: TextStyle(
@@ -137,7 +134,6 @@ class _CreateRequestView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
-                // 📍 Location
                 Text(
                   'Location',
                   style: TextStyle(
@@ -155,7 +151,6 @@ class _CreateRequestView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
-                // 🩸 Units
                 Text(
                   'Units Required',
                   style: TextStyle(
@@ -203,7 +198,6 @@ class _CreateRequestView extends StatelessWidget {
 
                 SizedBox(height: height * 0.02),
 
-                // 🚨 Urgent Toggle
                 Row(
                   children: [
                     Checkbox(
@@ -225,7 +219,6 @@ class _CreateRequestView extends StatelessWidget {
 
                 SizedBox(height: height * 0.01),
 
-                // 📝 Note
                 Text(
                   'Request Note (Optional)',
                   style: TextStyle(

@@ -1,4 +1,3 @@
-
 import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/providers/profile/profile_provider.dart';
 import 'package:blood_connect/screens/main%20wrapper/profile/donation_history.dart';
@@ -23,10 +22,7 @@ class UserProfileScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-          child: SafeArea(
+      body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -34,7 +30,6 @@ class UserProfileScreen extends StatelessWidget {
             children: [
               SizedBox(height: height * 0.01),
 
-              // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -59,8 +54,6 @@ class UserProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.02),
 
-              // Avatar
-              // UserProfileScreen Mein:
               Consumer<ProfileProvider>(
                 builder: (context, p, _) {
                   final imageProvider = ProfileImageHelper.resolve(
@@ -110,7 +103,6 @@ class UserProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.015),
 
-              // Blood badge
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: width * 0.04,
@@ -183,7 +175,6 @@ class UserProfileScreen extends StatelessWidget {
 
               SizedBox(height: height * 0.04),
 
-              // ✅ USER profile → Edit Profile (NOT Call Donor)
               CustomPrimaryButton(
                 text: 'Edit Profile',
                 onTap: () {
@@ -201,9 +192,7 @@ class UserProfileScreen extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }
 

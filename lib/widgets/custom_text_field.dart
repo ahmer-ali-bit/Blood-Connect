@@ -20,7 +20,7 @@ class CustomTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final FocusNode? focusNode;
   final bool autofocus;
-  final Widget? suffixWidget; // custom suffix if needed
+  final Widget? suffixWidget;
 
   const CustomTextField({
     super.key,
@@ -56,9 +56,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
     final double screenWidth = size.width;
     final double screenHeight = size.height;
 
-    final double borderRadius = screenWidth * 0.03; // ~12
-    final double fontSize = screenWidth * 0.038; // ~14-15
-    final double iconSize = screenWidth * 0.055; // ~20-22
+    final double borderRadius = screenWidth * 0.03;
+    final double fontSize = screenWidth * 0.038;
+    final double iconSize = screenWidth * 0.055;
 
     return TextFormField(
       controller: widget.controller,
@@ -90,13 +90,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         filled: true,
         fillColor: AppColors.backgroundWhite,
-        counterText: '', // hide maxLength counter if not needed
+        counterText: '',
         contentPadding: EdgeInsets.symmetric(
           vertical: screenHeight * 0.018,
           horizontal: screenWidth * 0.04,
         ),
-
-        // Prefix Icon
         prefixIcon: widget.prefixIcon != null
             ? Icon(
                 widget.prefixIcon,
@@ -104,8 +102,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 size: iconSize,
               )
             : null,
-
-        // Suffix: Password eye OR custom widget
         suffixIcon: widget.isPassword
             ? IconButton(
                 splashRadius: screenWidth * 0.05,
@@ -128,8 +124,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       child: widget.suffixWidget,
                     )
                   : null),
-
-        // Borders
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
           borderSide: const BorderSide(color: AppColors.borderGrey, width: 1.0),

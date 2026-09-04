@@ -6,7 +6,6 @@ class DonorService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   static final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  /// LOGOUT SAFE STREAM FOR DONORS
   static Stream<List<Map<String, String>>> streamDonors() async* {
     final currentUser = _auth.currentUser;
     if (currentUser == null) {
