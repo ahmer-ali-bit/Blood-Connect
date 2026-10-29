@@ -18,7 +18,7 @@ class PatientScreen extends StatelessWidget {
     final isAdmin = provider.canSeeAllRequests;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -32,8 +32,8 @@ class PatientScreen extends StatelessWidget {
                 isAdmin ? 'All Patients' : 'My Patients',
                 style: TextStyle(
                   fontSize: width * 0.055,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primaryNavy,
                 ),
               ),
               SizedBox(height: height * 0.005),
@@ -91,7 +91,7 @@ class PatientScreen extends StatelessWidget {
                       label: 'Pending',
                       count: provider.pendingCount,
                       isSelected: provider.selectedTab == PatientTab.pending,
-                      color: const Color(0xFFFF9800),
+                      color: AppColors.warningOrange,
                       onTap: () => provider.changeTab(PatientTab.pending),
                       width: width,
                       height: height,
@@ -103,7 +103,7 @@ class PatientScreen extends StatelessWidget {
                       label: 'Cleared',
                       count: provider.clearedCount,
                       isSelected: provider.selectedTab == PatientTab.cleared,
-                      color: Colors.green,
+                      color: AppColors.successGreen,
                       onTap: () => provider.changeTab(PatientTab.cleared),
                       width: width,
                       height: height,
@@ -127,14 +127,25 @@ class PatientScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              provider.selectedTab == PatientTab.pending
-                                  ? Icons.hourglass_empty_rounded
-                                  : Icons.check_circle_outline_rounded,
-                              size: width * 0.15,
-                              color: AppColors.borderGrey,
+                            Container(
+                              padding: EdgeInsets.all(width * 0.04),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightRed.withValues(
+                                  alpha: 0.3,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                provider.selectedTab == PatientTab.pending
+                                    ? Icons.hourglass_empty_rounded
+                                    : Icons.check_circle_outline_rounded,
+                                size: width * 0.1,
+                                color: AppColors.primaryRed.withValues(
+                                  alpha: 0.4,
+                                ),
+                              ),
                             ),
-                            SizedBox(height: height * 0.015),
+                            SizedBox(height: height * 0.02),
                             Text(
                               provider.selectedTab == PatientTab.pending
                                   ? (isAdmin
@@ -144,18 +155,18 @@ class PatientScreen extends StatelessWidget {
                                         ? 'No cleared requests yet.'
                                         : 'No cleared requests yet.'),
                               style: TextStyle(
-                                fontSize: width * 0.035,
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w500,
+                                fontSize: width * 0.04,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             if (!isAdmin &&
                                 provider.selectedTab == PatientTab.pending) ...[
-                              SizedBox(height: height * 0.005),
+                              SizedBox(height: height * 0.006),
                               Text(
                                 'Tap "+" button below to add a patient.',
                                 style: TextStyle(
-                                  fontSize: width * 0.028,
+                                  fontSize: width * 0.03,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
@@ -166,7 +177,7 @@ class PatientScreen extends StatelessWidget {
                     : ListView.separated(
                         physics: const BouncingScrollPhysics(),
                         itemCount: provider.currentTabRequests.length,
-                        separatorBuilder: (_, __) =>
+                        separatorBuilder: (_, _) =>
                             SizedBox(height: height * 0.012),
                         itemBuilder: (context, index) {
                           final req = provider.currentTabRequests[index];
@@ -258,7 +269,7 @@ class _TabButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: height * 0.012),
         decoration: BoxDecoration(
           color: isSelected
-              ? color.withOpacity(0.1)
+              ? color.withValues(alpha: 0.1)
               : AppColors.backgroundWhite,
           borderRadius: BorderRadius.circular(width * 0.025),
           border: Border.all(
@@ -347,10 +358,19 @@ class _PatientCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(
           color: isPending && isUrgent
-              ? AppColors.primaryRed.withOpacity(0.5)
+              ? AppColors.primaryRed.withValues(alpha: 0.5)
               : AppColors.borderGrey,
           width: isPending && isUrgent ? 1.5 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: isPending && isUrgent
+                ? AppColors.primaryRed.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,12 +384,14 @@ class _PatientCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isPending
                       ? AppColors.lightRed
-                      : Colors.green.withOpacity(0.1),
+                      : AppColors.successGreen.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isPending ? Icons.person_rounded : Icons.check_circle_rounded,
-                  color: isPending ? AppColors.primaryRed : Colors.green,
+                  color: isPending
+                      ? AppColors.primaryRed
+                      : AppColors.successGreen,
                   size: width * 0.06,
                 ),
               ),
@@ -432,16 +454,16 @@ class _PatientCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: isPending
                   ? (isUrgent
-                        ? AppColors.primaryRed.withOpacity(0.08)
+                        ? AppColors.primaryRed.withValues(alpha: 0.08)
                         : const Color(0xFFF5F5F5))
-                  : Colors.green.withOpacity(0.05),
+                  : AppColors.successGreen.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(width * 0.02),
               border: Border.all(
                 color: isPending
                     ? (isUrgent
-                          ? AppColors.primaryRed.withOpacity(0.3)
+                          ? AppColors.primaryRed.withValues(alpha: 0.3)
                           : AppColors.borderGrey)
-                    : Colors.green.withOpacity(0.3),
+                    : AppColors.successGreen.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -454,7 +476,9 @@ class _PatientCard extends StatelessWidget {
                           ? Icons.medical_services_rounded
                           : Icons.verified_rounded,
                       size: width * 0.038,
-                      color: isPending ? AppColors.primaryRed : Colors.green,
+                      color: isPending
+                          ? AppColors.primaryRed
+                          : AppColors.successGreen,
                     ),
                     SizedBox(width: width * 0.015),
                     Text(
@@ -462,7 +486,9 @@ class _PatientCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: width * 0.03,
                         fontWeight: FontWeight.bold,
-                        color: isPending ? AppColors.primaryRed : Colors.green,
+                        color: isPending
+                            ? AppColors.primaryRed
+                            : AppColors.successGreen,
                       ),
                     ),
                     const Spacer(),
@@ -476,8 +502,8 @@ class _PatientCard extends StatelessWidget {
                         color: isPending
                             ? (isUrgent
                                   ? AppColors.primaryRed
-                                  : const Color(0xFFFF9800))
-                            : Colors.green,
+                                  : AppColors.warningOrange)
+                            : AppColors.successGreen,
                         borderRadius: BorderRadius.circular(width * 0.01),
                       ),
                       child: Text(
@@ -588,9 +614,11 @@ class _PatientCard extends StatelessWidget {
                       vertical: height * 0.007,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: AppColors.successGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(width * 0.02),
-                      border: Border.all(color: Colors.green.withOpacity(0.3)),
+                      border: Border.all(
+                        color: AppColors.successGreen.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -598,7 +626,7 @@ class _PatientCard extends StatelessWidget {
                         Icon(
                           Icons.check_circle_outline_rounded,
                           size: width * 0.035,
-                          color: Colors.green,
+                          color: AppColors.successGreen,
                         ),
                         SizedBox(width: width * 0.01),
                         Text(
@@ -606,7 +634,7 @@ class _PatientCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: width * 0.028,
                             fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                            color: AppColors.successGreen,
                           ),
                         ),
                       ],

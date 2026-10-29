@@ -28,7 +28,7 @@ class _FindDonorsView extends StatelessWidget {
     final provider = context.watch<DonorsProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -42,8 +42,8 @@ class _FindDonorsView extends StatelessWidget {
                 'Find Donors',
                 style: TextStyle(
                   fontSize: width * 0.055,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primaryNavy,
                 ),
               ),
               SizedBox(height: height * 0.005),
@@ -101,7 +101,7 @@ class _FindDonorsView extends StatelessWidget {
                         label: 'Pending',
                         count: provider.pendingCount,
                         isSelected: provider.selectedTab == DonorTab.pending,
-                        color: const Color(0xFFFF9800),
+                        color: AppColors.warningOrange,
                         onTap: () => provider.changeTab(DonorTab.pending),
                         width: width,
                         height: height,
@@ -113,7 +113,7 @@ class _FindDonorsView extends StatelessWidget {
                         label: 'Donated',
                         count: provider.donatedCount,
                         isSelected: provider.selectedTab == DonorTab.donated,
-                        color: Colors.green,
+                        color: AppColors.successGreen,
                         onTap: () => provider.changeTab(DonorTab.donated),
                         width: width,
                         height: height,
@@ -165,7 +165,7 @@ class _FindDonorsView extends StatelessWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: provider.bloodGroups.length,
-                  separatorBuilder: (_, __) => SizedBox(width: width * 0.02),
+                  separatorBuilder: (_, _) => SizedBox(width: width * 0.02),
                   itemBuilder: (context, index) {
                     final group = provider.bloodGroups[index];
                     final selected = provider.selectedBloodGroup == group;
@@ -250,16 +250,32 @@ class _FindDonorsView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.bloodtype_rounded,
-                  size: width * 0.15,
-                  color: AppColors.borderGrey,
+                Container(
+                  padding: EdgeInsets.all(width * 0.04),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightRed.withValues(alpha: 0.3),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.bloodtype_rounded,
+                    size: width * 0.1,
+                    color: AppColors.primaryRed.withValues(alpha: 0.4),
+                  ),
                 ),
                 SizedBox(height: height * 0.015),
                 Text(
+                  'No donors available',
+                  style: TextStyle(
+                    fontSize: width * 0.04,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                SizedBox(height: height * 0.005),
+                Text(
                   'No donors available at the moment.',
                   style: TextStyle(
-                    fontSize: width * 0.035,
+                    fontSize: width * 0.03,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -273,7 +289,7 @@ class _FindDonorsView extends StatelessWidget {
     return ListView.separated(
       physics: const BouncingScrollPhysics(),
       itemCount: summary.length + 1,
-      separatorBuilder: (_, __) => SizedBox(height: height * 0.012),
+      separatorBuilder: (_, _) => SizedBox(height: height * 0.012),
       itemBuilder: (context, index) {
         if (index == 0) return const _PatientCountCard();
         final item = summary[index - 1];
@@ -302,23 +318,43 @@ class _FindDonorsView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isPending
-                  ? Icons.hourglass_empty_rounded
-                  : Icons.check_circle_outline_rounded,
-              size: width * 0.15,
-              color: AppColors.borderGrey,
+            Container(
+              padding: EdgeInsets.all(width * 0.04),
+              decoration: BoxDecoration(
+                color: AppColors.lightRed.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isPending
+                    ? Icons.hourglass_empty_rounded
+                    : Icons.check_circle_outline_rounded,
+                size: width * 0.1,
+                color: AppColors.primaryRed.withValues(alpha: 0.4),
+              ),
             ),
             SizedBox(height: height * 0.015),
             Text(
               provider.searchQuery.isNotEmpty
-                  ? 'No results found for "${provider.searchQuery}"'
+                  ? 'No results found'
                   : isPending
-                  ? 'No pending blood requests right now.'
-                  : 'No donated requests yet.',
+                  ? 'No pending requests'
+                  : 'No donated requests',
+              style: TextStyle(
+                fontSize: width * 0.04,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            SizedBox(height: height * 0.005),
+            Text(
+              provider.searchQuery.isNotEmpty
+                  ? 'Try a different search term'
+                  : isPending
+                  ? 'All requests have been fulfilled.'
+                  : 'Completed requests will appear here.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: width * 0.035,
+                fontSize: width * 0.03,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -330,7 +366,7 @@ class _FindDonorsView extends StatelessWidget {
     return ListView.separated(
       physics: const BouncingScrollPhysics(),
       itemCount: donors.length,
-      separatorBuilder: (_, __) => SizedBox(height: height * 0.012),
+      separatorBuilder: (_, _) => SizedBox(height: height * 0.012),
       itemBuilder: (context, index) {
         final donor = donors[index];
         return _AdminDonorCard(
@@ -388,7 +424,7 @@ class _TabButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: height * 0.012),
         decoration: BoxDecoration(
           color: isSelected
-              ? color.withOpacity(0.1)
+              ? color.withValues(alpha: 0.1)
               : AppColors.backgroundWhite,
           borderRadius: BorderRadius.circular(width * 0.025),
           border: Border.all(
@@ -458,9 +494,9 @@ class _PatientCountCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(width * 0.03),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF9800).withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: const Color(0xFFFF9800).withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -470,7 +506,7 @@ class _PatientCountCard extends StatelessWidget {
                 width: width * 0.12,
                 height: width * 0.12,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(width * 0.025),
                 ),
                 child: Center(
@@ -499,7 +535,7 @@ class _PatientCountCard extends StatelessWidget {
                       'Patients needing blood',
                       style: TextStyle(
                         fontSize: width * 0.028,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
                   ],
@@ -558,6 +594,13 @@ class _SummaryCard extends StatelessWidget {
           color: isTotal ? AppColors.primaryRed : AppColors.borderGrey,
           width: isTotal ? 1.5 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -567,12 +610,12 @@ class _SummaryCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: isTotal
                   ? AppColors.primaryRed
-                  : AppColors.primaryRed.withOpacity(0.1),
+                  : AppColors.primaryRed.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(width * 0.025),
             ),
             child: Center(
               child: Text(
-                isTotal ? '🩸' : bloodGroup,
+                isTotal ? '\u{1FA78}' : bloodGroup,
                 style: TextStyle(
                   fontSize: isTotal ? width * 0.055 : width * 0.035,
                   fontWeight: FontWeight.bold,
@@ -615,7 +658,7 @@ class _SummaryCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: isTotal
                   ? AppColors.primaryRed
-                  : AppColors.primaryRed.withOpacity(0.1),
+                  : AppColors.primaryRed.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(width * 0.04),
             ),
             child: Text(
@@ -673,9 +716,16 @@ class _AdminDonorCard extends StatelessWidget {
         border: Border.all(
           color: isPending
               ? AppColors.borderGrey
-              : Colors.green.withOpacity(0.5),
+              : AppColors.successGreen.withValues(alpha: 0.5),
           width: isPending ? 1 : 1.5,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -686,14 +736,16 @@ class _AdminDonorCard extends StatelessWidget {
                 radius: width * 0.06,
                 backgroundColor: isPending
                     ? AppColors.lightRed
-                    : Colors.green.withOpacity(0.1),
+                    : AppColors.successGreen.withValues(alpha: 0.1),
                 backgroundImage: imageProvider,
                 child: imageProvider == null
                     ? Icon(
                         isPending
                             ? Icons.person_rounded
                             : Icons.check_circle_rounded,
-                        color: isPending ? AppColors.primaryRed : Colors.green,
+                        color: isPending
+                            ? AppColors.primaryRed
+                            : AppColors.successGreen,
                         size: width * 0.07,
                       )
                     : null,
@@ -741,12 +793,12 @@ class _AdminDonorCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: isPending
                   ? const Color(0xFFF5F5F5)
-                  : Colors.green.withOpacity(0.05),
+                  : AppColors.successGreen.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(width * 0.02),
               border: Border.all(
                 color: isPending
                     ? AppColors.borderGrey
-                    : Colors.green.withOpacity(0.3),
+                    : AppColors.successGreen.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -759,7 +811,9 @@ class _AdminDonorCard extends StatelessWidget {
                           ? Icons.bloodtype_rounded
                           : Icons.verified_rounded,
                       size: width * 0.038,
-                      color: isPending ? AppColors.primaryRed : Colors.green,
+                      color: isPending
+                          ? AppColors.primaryRed
+                          : AppColors.successGreen,
                     ),
                     SizedBox(width: width * 0.015),
                     Text(
@@ -767,7 +821,9 @@ class _AdminDonorCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: width * 0.03,
                         fontWeight: FontWeight.bold,
-                        color: isPending ? AppColors.primaryRed : Colors.green,
+                        color: isPending
+                            ? AppColors.primaryRed
+                            : AppColors.successGreen,
                       ),
                     ),
                     const Spacer(),
@@ -778,8 +834,8 @@ class _AdminDonorCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isPending
-                            ? const Color(0xFFFF9800)
-                            : Colors.green,
+                            ? AppColors.warningOrange
+                            : AppColors.successGreen,
                         borderRadius: BorderRadius.circular(width * 0.01),
                       ),
                       child: Text(
@@ -886,7 +942,7 @@ class _AdminDonorCard extends StatelessWidget {
                         vertical: height * 0.007,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF25D366).withOpacity(0.1),
+                        color: const Color(0xFF25D366).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(width * 0.02),
                       ),
                       child: Row(
@@ -921,9 +977,11 @@ class _AdminDonorCard extends StatelessWidget {
                       vertical: height * 0.007,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: AppColors.successGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(width * 0.02),
-                      border: Border.all(color: Colors.green.withOpacity(0.3)),
+                      border: Border.all(
+                        color: AppColors.successGreen.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -931,7 +989,7 @@ class _AdminDonorCard extends StatelessWidget {
                         Icon(
                           Icons.check_circle_outline_rounded,
                           size: width * 0.035,
-                          color: Colors.green,
+                          color: AppColors.successGreen,
                         ),
                         SizedBox(width: width * 0.01),
                         Text(
@@ -939,7 +997,7 @@ class _AdminDonorCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: width * 0.028,
                             fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                            color: AppColors.successGreen,
                           ),
                         ),
                       ],

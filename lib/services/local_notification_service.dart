@@ -1,3 +1,4 @@
+import 'package:blood_connect/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -54,10 +55,10 @@ class LocalNotificationService {
     required String body,
     String type = 'info',
   }) async {
-    Color notificationColor = const Color(0xFFD3101B);
+    Color notificationColor = AppColors.primaryRed;
 
     if (type == 'urgent') {
-      notificationColor = const Color(0xFFD3101B);
+      notificationColor = AppColors.primaryRed;
     }
 
     final AndroidNotificationDetails androidDetails =

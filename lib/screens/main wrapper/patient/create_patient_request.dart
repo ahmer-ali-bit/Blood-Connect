@@ -35,7 +35,7 @@ class _CreatePatientView extends StatelessWidget {
     final provider = context.watch<CreatePatientProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -57,8 +57,8 @@ class _CreatePatientView extends StatelessWidget {
                       'New Patient Request',
                       style: TextStyle(
                         fontSize: width * 0.046,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                     SizedBox(width: width * 0.1),

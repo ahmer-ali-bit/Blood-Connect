@@ -50,24 +50,30 @@ class _LoginView extends StatelessWidget {
                     'Login',
                     style: TextStyle(
                       fontSize: width * 0.058,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                 ),
 
                 SizedBox(height: height * 0.02),
 
-                SizedBox(
-                  height: height * 0.18,
-                  width: width * 0.4,
-                  child: Image.asset(
-                    'assets/images/blood drop.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.water_drop,
-                      size: width * 0.25,
-                      color: AppColors.primaryRed,
+                // ══════════════════════════════════════════════
+                // 🖼️ TOP IMAGE (top_splash.png)
+                // ══════════════════════════════════════════════
+                Center(
+                  child: SizedBox(
+                    height: height * 0.18,
+                    width:
+                        width * 0.55, // Adjusted width for PWS Logo proportions
+                    child: Image.asset(
+                      'assets/images/top_splash.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.water_drop_rounded,
+                        size: width * 0.22,
+                        color: AppColors.primaryRed,
+                      ),
                     ),
                   ),
                 ),
@@ -79,8 +85,8 @@ class _LoginView extends StatelessWidget {
                     'Welcome Back',
                     style: TextStyle(
                       fontSize: width * 0.052,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                 ),
@@ -195,6 +201,7 @@ class _LoginView extends StatelessWidget {
 
                 Row(
                   children: [
+                    SizedBox(width: width * 0.15),
                     Expanded(
                       child: _SocialButton(
                         iconPath: 'assets/images/google.png',
@@ -204,18 +211,7 @@ class _LoginView extends StatelessWidget {
                             .loginWithGoogle(context),
                       ),
                     ),
-
-                    SizedBox(width: width * 0.03),
-
-                    Expanded(
-                      child: _SocialButton(
-                        iconPath: 'assets/images/facebook.png',
-                        label: 'Facebook',
-                        onTap: () => context
-                            .read<LoginProvider>()
-                            .loginWithFacebook(context),
-                      ),
-                    ),
+                    SizedBox(width: width * 0.15),
                   ],
                 ),
 
@@ -228,7 +224,7 @@ class _LoginView extends StatelessWidget {
                     Text(
                       "Don't have an account?",
                       style: TextStyle(
-                        color: AppColors.normalText,
+                        color: AppColors.textSecondary,
                         fontSize: width * 0.037,
                       ),
                     ),
@@ -286,8 +282,16 @@ class _SocialButton extends StatelessWidget {
       child: Container(
         height: height * 0.058,
         decoration: BoxDecoration(
-          color: AppColors.borderGrey.withValues(alpha: 0.5),
+          color: AppColors.backgroundWhite,
           borderRadius: BorderRadius.circular(width * 0.03),
+          border: Border.all(color: AppColors.borderGrey),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

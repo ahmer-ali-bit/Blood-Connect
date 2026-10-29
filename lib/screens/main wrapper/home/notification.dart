@@ -24,7 +24,7 @@ class _NotificationView extends StatelessWidget {
     final provider = NotificationProvider.instance;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Column(
           children: [
@@ -41,8 +41,8 @@ class _NotificationView extends StatelessWidget {
                     'Notifications',
                     style: TextStyle(
                       fontSize: width * 0.048,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
 
@@ -115,18 +115,37 @@ class _NotificationView extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.notifications_off_outlined,
-                            size: width * 0.15,
-                            color: AppColors.borderGrey,
+                          Container(
+                            padding: EdgeInsets.all(width * 0.04),
+                            decoration: BoxDecoration(
+                              color: AppColors.lightRed.withValues(alpha: 0.3),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.notifications_off_outlined,
+                              size: width * 0.12,
+                              color: AppColors.primaryRed.withValues(
+                                alpha: 0.4,
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: height * 0.02),
                           Text(
                             'No notifications yet',
                             style: TextStyle(
-                              fontSize: width * 0.038,
-                              fontWeight: FontWeight.w600,
+                              fontSize: width * 0.04,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: height * 0.006),
+                          Text(
+                            'You\'ll see alerts for urgent requests\nand updates here.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: width * 0.03,
                               color: AppColors.textSecondary,
+                              height: 1.4,
                             ),
                           ),
                         ],
@@ -203,7 +222,7 @@ class _NotificationTile extends StatelessWidget {
     }
 
     if (!isRead) {
-      bgColor = AppColors.lightRed.withOpacity(0.12); // Modern tint
+      bgColor = AppColors.lightRed.withValues(alpha: 0.12); // Modern tint
     }
 
     return Material(
@@ -224,7 +243,7 @@ class _NotificationTile extends StatelessWidget {
                 width: width * 0.11,
                 decoration: BoxDecoration(
                   color: iconBgColor,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(width * 0.03),
                 ),
                 child: Icon(icon, color: iconColor, size: width * 0.055),
               ),
@@ -278,7 +297,7 @@ class _NotificationTile extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.05),
+                        color: Colors.red.withValues(alpha: 0.05),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(

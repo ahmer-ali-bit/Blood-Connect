@@ -31,7 +31,7 @@ class _ForgotPasswordView extends StatelessWidget {
     final provider = context.watch<ForgotPasswordProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -51,8 +51,8 @@ class _ForgotPasswordView extends StatelessWidget {
                         'Forgot Password',
                         style: TextStyle(
                           fontSize: width * 0.05,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryNavy,
                         ),
                       ),
                       SizedBox(width: width * 0.1),
@@ -82,8 +82,8 @@ class _ForgotPasswordView extends StatelessWidget {
                     'Forgot Password?',
                     style: TextStyle(
                       fontSize: width * 0.055,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
 

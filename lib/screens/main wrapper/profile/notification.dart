@@ -29,7 +29,7 @@ class _NotificationSettingsView extends StatelessWidget {
     final provider = context.watch<NotificationSettingsProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Column(
           children: [
@@ -46,8 +46,8 @@ class _NotificationSettingsView extends StatelessWidget {
                     'Notification Settings',
                     style: TextStyle(
                       fontSize: width * 0.048,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                   SizedBox(width: width * 0.1),
@@ -193,6 +193,9 @@ class _NotificationSettingsView extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.lightRed.withValues(alpha: 0.45),
                         borderRadius: BorderRadius.circular(width * 0.03),
+                        border: Border.all(
+                          color: AppColors.primaryRed.withValues(alpha: 0.15),
+                        ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,6 +270,13 @@ class _SectionCard extends StatelessWidget {
         color: AppColors.backgroundWhite,
         borderRadius: BorderRadius.circular(width * 0.035),
         border: Border.all(color: AppColors.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(children: children),
     );
@@ -299,7 +309,7 @@ class _ToggleTile extends StatelessWidget {
     final titleColor = enabled
         ? AppColors.textPrimary
         : AppColors.textSecondary;
-    final iconColor = enabled ? AppColors.primaryRed : AppColors.textHint;
+    final iconColor = enabled ? AppColors.primaryRed : AppColors.textSecondary;
 
     return Opacity(
       opacity: enabled ? 1 : 0.55,

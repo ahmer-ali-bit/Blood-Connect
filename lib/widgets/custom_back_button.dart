@@ -1,3 +1,4 @@
+import 'package:blood_connect/constants/app_colors.dart';
 import 'package:blood_connect/utils/responsive_helper.dart';
 import 'package:flutter/material.dart';
 
@@ -12,7 +13,7 @@ class CustomBackButton extends StatelessWidget {
       onTap: () {
         Navigator.pop(context);
       },
-      child: Icon(Icons.arrow_back_outlined, size: width * 0.06),
+      child: Icon(Icons.arrow_back_outlined, size: width * 0.06, color: AppColors.primaryNavy),
     );
   }
 }

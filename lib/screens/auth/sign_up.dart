@@ -54,7 +54,8 @@ class _SignUpView extends StatelessWidget {
                       'Sign Up',
                       style: TextStyle(
                         fontSize: width * 0.055,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                     SizedBox(width: width * 0.1),
@@ -67,7 +68,8 @@ class _SignUpView extends StatelessWidget {
                   'Create Account',
                   style: TextStyle(
                     fontSize: width * 0.052,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primaryNavy,
                   ),
                 ),
                 Text(
@@ -153,7 +155,7 @@ class _SignUpView extends StatelessWidget {
                         Text(
                           'Already have an account?',
                           style: TextStyle(
-                            color: AppColors.normalText,
+                            color: AppColors.textSecondary,
                             fontSize: width * 0.035,
                           ),
                         ),

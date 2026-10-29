@@ -20,7 +20,7 @@ class BloodRequestsScreen extends StatelessWidget {
     final isAdmin = provider.canSeeAllRequests;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -38,8 +38,8 @@ class BloodRequestsScreen extends StatelessWidget {
                     isAdmin ? 'All Requests' : 'My Requests',
                     style: TextStyle(
                       fontSize: width * 0.048,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                   SizedBox(width: width * 0.1),
@@ -105,7 +105,7 @@ class BloodRequestsScreen extends StatelessWidget {
                       label: 'Pending',
                       count: provider.pendingCount,
                       isSelected: provider.selectedTab == RequestTab.pending,
-                      color: const Color(0xFFFF9800),
+                      color: AppColors.warningOrange,
                       onTap: () => provider.changeTab(RequestTab.pending),
                       width: width,
                       height: height,
@@ -117,7 +117,7 @@ class BloodRequestsScreen extends StatelessWidget {
                       label: 'Donated',
                       count: provider.donatedCount,
                       isSelected: provider.selectedTab == RequestTab.donated,
-                      color: Colors.green,
+                      color: AppColors.successGreen,
                       onTap: () => provider.changeTab(RequestTab.donated),
                       width: width,
                       height: height,
@@ -141,22 +141,33 @@ class BloodRequestsScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              provider.selectedTab == RequestTab.pending
-                                  ? Icons.hourglass_empty_rounded
-                                  : Icons.check_circle_outline_rounded,
-                              size: width * 0.15,
-                              color: AppColors.borderGrey,
+                            Container(
+                              padding: EdgeInsets.all(width * 0.04),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightRed.withValues(
+                                  alpha: 0.3,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                provider.selectedTab == RequestTab.pending
+                                    ? Icons.hourglass_empty_rounded
+                                    : Icons.check_circle_outline_rounded,
+                                size: width * 0.1,
+                                color: AppColors.primaryRed.withValues(
+                                  alpha: 0.4,
+                                ),
+                              ),
                             ),
-                            SizedBox(height: height * 0.015),
+                            SizedBox(height: height * 0.02),
                             Text(
                               provider.selectedTab == RequestTab.pending
                                   ? 'No pending blood requests yet.'
                                   : 'No completed requests yet.',
                               style: TextStyle(
-                                fontSize: width * 0.035,
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w500,
+                                fontSize: width * 0.04,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -165,7 +176,7 @@ class BloodRequestsScreen extends StatelessWidget {
                     : ListView.separated(
                         physics: const BouncingScrollPhysics(),
                         itemCount: list.length,
-                        separatorBuilder: (_, __) =>
+                        separatorBuilder: (_, _) =>
                             SizedBox(height: height * 0.012),
                         itemBuilder: (context, index) {
                           final req = list[index];
@@ -246,7 +257,7 @@ class _TabButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: height * 0.012),
         decoration: BoxDecoration(
           color: isSelected
-              ? color.withOpacity(0.1)
+              ? color.withValues(alpha: 0.1)
               : AppColors.backgroundWhite,
           borderRadius: BorderRadius.circular(width * 0.025),
           border: Border.all(
@@ -326,10 +337,17 @@ class _MyRequestCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(
           color: !isPending
-              ? Colors.green.withOpacity(0.5)
+              ? AppColors.successGreen.withValues(alpha: 0.5)
               : AppColors.borderGrey,
           width: !isPending ? 1.5 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -342,12 +360,14 @@ class _MyRequestCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isPending
                       ? AppColors.lightRed
-                      : Colors.green.withOpacity(0.1),
+                      : AppColors.successGreen.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isPending ? Icons.bloodtype_rounded : Icons.check_circle,
-                  color: isPending ? AppColors.primaryRed : Colors.green,
+                  color: isPending
+                      ? AppColors.primaryRed
+                      : AppColors.successGreen,
                   size: width * 0.065,
                 ),
               ),
@@ -436,7 +456,7 @@ class _MyRequestCard extends StatelessWidget {
                     vertical: height * 0.005,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.green,
+                    color: AppColors.successGreen,
                     borderRadius: BorderRadius.circular(width * 0.015),
                   ),
                   child: Text(
@@ -503,16 +523,18 @@ class _MyRequestCard extends StatelessWidget {
                       vertical: height * 0.006,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: AppColors.successGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(width * 0.015),
-                      border: Border.all(color: Colors.green.withOpacity(0.3)),
+                      border: Border.all(
+                        color: AppColors.successGreen.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.check_circle_outline_rounded,
                           size: width * 0.035,
-                          color: Colors.green,
+                          color: AppColors.successGreen,
                         ),
                         SizedBox(width: width * 0.01),
                         Text(
@@ -520,7 +542,7 @@ class _MyRequestCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: width * 0.028,
                             fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                            color: AppColors.successGreen,
                           ),
                         ),
                       ],

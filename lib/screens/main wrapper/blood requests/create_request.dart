@@ -36,7 +36,7 @@ class _CreateRequestView extends StatelessWidget {
     final provider = context.watch<CreateRequestProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -60,8 +60,8 @@ class _CreateRequestView extends StatelessWidget {
                       'Create Request',
                       style: TextStyle(
                         fontSize: width * 0.048,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                     SizedBox(width: width * 0.1),

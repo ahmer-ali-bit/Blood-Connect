@@ -118,8 +118,8 @@ class _VerifyOtpView extends StatelessWidget {
                         'Verify Email',
                         style: TextStyle(
                           fontSize: width * 0.05,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryNavy,
                         ),
                       ),
                       SizedBox(width: width * 0.1),
@@ -150,8 +150,8 @@ class _VerifyOtpView extends StatelessWidget {
                     'Check Your Email',
                     style: TextStyle(
                       fontSize: width * 0.058,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                   SizedBox(height: height * 0.012),
@@ -190,6 +190,13 @@ class _VerifyOtpView extends StatelessWidget {
                       color: AppColors.backgroundWhite,
                       borderRadius: BorderRadius.circular(width * 0.035),
                       border: Border.all(color: AppColors.borderGrey),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,7 +206,7 @@ class _VerifyOtpView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: width * 0.038,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.primaryNavy,
                           ),
                         ),
                         SizedBox(height: height * 0.018),

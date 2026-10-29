@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:blood_connect/constants/app_colors.dart';
+import 'package:blood_connect/providers/home/banner_provider.dart';
 import 'package:blood_connect/providers/main%20wrapper/main_wrapper_provider.dart';
 import 'package:blood_connect/providers/patient/patient_provider.dart';
 import 'package:blood_connect/providers/profile/notification_provider.dart';
@@ -17,12 +20,24 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => BannerProvider(),
+      child: const _HomeView(),
+    );
+  }
+}
+
+class _HomeView extends StatelessWidget {
+  const _HomeView();
+
+  @override
+  Widget build(BuildContext context) {
     final size = Responsive.mobileSize(context);
     final height = size.height;
     final width = size.width;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -43,8 +58,8 @@ class HomeScreen extends StatelessWidget {
                         'Home',
                         style: TextStyle(
                           fontSize: width * 0.055,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryNavy,
                         ),
                       ),
                       SizedBox(height: height * 0.008),
@@ -135,8 +150,8 @@ class HomeScreen extends StatelessWidget {
                     'Hi, $username 👋',
                     style: TextStyle(
                       fontSize: width * 0.055,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   );
                 },
@@ -151,7 +166,14 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: height * 0.025),
+              SizedBox(height: height * 0.02),
+
+              // ══════════════════════════════════════════════════════
+              // 🖼️ EVENT BANNER CARD (New Feature)
+              // ══════════════════════════════════════════════════════
+              const _EventBannerCard(),
+
+              SizedBox(height: height * 0.02),
 
               // ══════════════════════════════════════════════════════
               // 🔒 ROLE-BASED CONTENT
@@ -209,7 +231,6 @@ class HomeScreen extends StatelessWidget {
 
                   // ═══════════════════════════════════════════════
                   // 🔵 ADMIN/VOLUNTEER LAYOUT
-                  // Find Donors + Urgent Patient Requests (with Mark Cleared)
                   // ═══════════════════════════════════════════════
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +247,7 @@ class HomeScreen extends StatelessWidget {
 
                       SizedBox(height: height * 0.03),
 
-                      // ✅ Urgent Patient Requests (only pending + urgent)
+                      // ✅ Urgent Patient Requests
                       Consumer<PatientProvider>(
                         builder: (context, patientProvider, child) {
                           if (patientProvider.isLoading) {
@@ -242,8 +263,6 @@ class HomeScreen extends StatelessWidget {
                             );
                           }
 
-                          // ✅ Sirf PENDING + URGENT patient requests filter karo
-                          // Cleared wale automatically hat jayenge kyunki wo pendingRequests mein nahi hongi
                           final urgentPatients = patientProvider.pendingRequests
                               .where((r) => r['isUrgent'] == true)
                               .take(5)
@@ -252,7 +271,6 @@ class HomeScreen extends StatelessWidget {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Header Row
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
@@ -270,7 +288,7 @@ class HomeScreen extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: width * 0.042,
                                           fontWeight: FontWeight.bold,
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.primaryNavy,
                                         ),
                                       ),
                                     ],
@@ -294,31 +312,55 @@ class HomeScreen extends StatelessWidget {
                               ),
                               SizedBox(height: height * 0.015),
 
-                              // Empty State
                               if (urgentPatients.isEmpty)
                                 Container(
                                   width: double.infinity,
-                                  padding: EdgeInsets.all(width * 0.04),
+                                  padding: EdgeInsets.all(width * 0.06),
                                   decoration: BoxDecoration(
                                     color: AppColors.lightRed.withValues(
-                                      alpha: 0.35,
+                                      alpha: 0.2,
                                     ),
                                     borderRadius: BorderRadius.circular(
                                       width * 0.03,
                                     ),
-                                  ),
-                                  child: Text(
-                                    'No urgent patient requests right now.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: width * 0.033,
-                                      color: AppColors.textSecondary,
-                                      height: 1.4,
+                                    border: Border.all(
+                                      color: AppColors.primaryRed.withValues(
+                                        alpha: 0.15,
+                                      ),
                                     ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        size: width * 0.1,
+                                        color: AppColors.primaryRed.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                      ),
+                                      SizedBox(height: height * 0.012),
+                                      Text(
+                                        'All Clear!',
+                                        style: TextStyle(
+                                          fontSize: width * 0.038,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      SizedBox(height: height * 0.004),
+                                      Text(
+                                        'No urgent patient requests right now.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: width * 0.03,
+                                          color: AppColors.textSecondary,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 )
                               else
-                                // ✅ Patient Cards with Mark Cleared button
                                 Column(
                                   children: urgentPatients.map((patient) {
                                     return Padding(
@@ -352,6 +394,506 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// ══════════════════════════════════════════════════════
+// 🖼️ EVENT BANNER CARD
+// ══════════════════════════════════════════════════════
+class _EventBannerCard extends StatelessWidget {
+  const _EventBannerCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
+
+    return Consumer2<BannerProvider, ProfileProvider>(
+      builder: (context, bannerProvider, profileProvider, _) {
+        final role = profileProvider.userData['role'] ?? 'user';
+        final isAdmin = AuthServices.isAdminOrVolunteer(role);
+        final hasBanner = bannerProvider.hasBanner;
+        final isUploading = bannerProvider.isUploading;
+        final isLoading = bannerProvider.isLoading;
+
+        // ──────────────────────────────────────────────
+        // NORMAL USER RULES:
+        // - Loading: kuch mat dikhao (no stuck spinner)
+        // - No banner: card bilkul hide
+        // - Has banner: image dikhao
+        // ──────────────────────────────────────────────
+        if (!isAdmin) {
+          if (isLoading || !hasBanner) {
+            return const SizedBox.shrink(); // ✅ hide completely
+          }
+          // Banner available → show image only
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _bannerTitle(width),
+              SizedBox(height: height * 0.012),
+              _BannerImageContainer(
+                base64: bannerProvider.bannerBase64!,
+                isUploading: false,
+              ),
+            ],
+          );
+        }
+
+        // ──────────────────────────────────────────────
+        // ADMIN / VOLUNTEER RULES:
+        // - Loading: chota placeholder
+        // - No banner: dashed "Add Event Banner"
+        // - Has banner: image + Edit/Remove
+        // ──────────────────────────────────────────────
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _bannerTitle(width),
+                if (!isLoading)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _BannerActionChip(
+                        icon: hasBanner
+                            ? Icons.edit_rounded
+                            : Icons.add_photo_alternate_rounded,
+                        label: hasBanner ? 'Edit' : 'Add',
+                        color: AppColors.primaryNavy,
+                        bgColor: AppColors.lightNavy,
+                        isLoading: isUploading,
+                        onTap: isUploading
+                            ? null
+                            : () => bannerProvider.pickAndUploadBanner(context),
+                      ),
+                      if (hasBanner) ...[
+                        SizedBox(width: width * 0.02),
+                        _BannerActionChip(
+                          icon: Icons.delete_outline_rounded,
+                          label: 'Remove',
+                          color: AppColors.primaryRed,
+                          bgColor: AppColors.lightRed,
+                          isLoading: isUploading,
+                          onTap: isUploading
+                              ? null
+                              : () => _confirmRemove(context, bannerProvider),
+                        ),
+                      ],
+                    ],
+                  ),
+              ],
+            ),
+            SizedBox(height: height * 0.012),
+
+            // Loading (admin only — short)
+            if (isLoading)
+              Container(
+                width: double.infinity,
+                height: height * 0.16,
+                decoration: BoxDecoration(
+                  color: AppColors.backgroundWhite,
+                  borderRadius: BorderRadius.circular(width * 0.04),
+                  border: Border.all(color: AppColors.borderGrey),
+                ),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryRed,
+                    strokeWidth: 2.5,
+                  ),
+                ),
+              )
+            else if (hasBanner)
+              _BannerImageContainer(
+                base64: bannerProvider.bannerBase64!,
+                isUploading: isUploading,
+              )
+            else
+              _AdminEmptyBanner(
+                isUploading: isUploading,
+                onTap: () => bannerProvider.pickAndUploadBanner(context),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _bannerTitle(double width) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: EdgeInsets.all(width * 0.015),
+          decoration: BoxDecoration(
+            color: AppColors.lightRed,
+            borderRadius: BorderRadius.circular(width * 0.015),
+          ),
+          child: Icon(
+            Icons.campaign_rounded,
+            color: AppColors.primaryRed,
+            size: width * 0.04,
+          ),
+        ),
+        SizedBox(width: width * 0.02),
+        Text(
+          'Events & Campaigns',
+          style: TextStyle(
+            fontSize: width * 0.038,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primaryNavy,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _confirmRemove(BuildContext context, BannerProvider provider) {
+    final width = Responsive.mobileSize(context).width;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(width * 0.04),
+        ),
+        title: Text(
+          'Remove Banner?',
+          style: TextStyle(
+            color: AppColors.primaryNavy,
+            fontWeight: FontWeight.bold,
+            fontSize: width * 0.045,
+          ),
+        ),
+        content: Text(
+          'This event image will be removed for all users.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: width * 0.035,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              provider.removeBanner(context);
+            },
+            child: Text(
+              'Remove',
+              style: TextStyle(
+                color: AppColors.primaryRed,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BannerActionChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color bgColor;
+  final bool isLoading;
+  final VoidCallback? onTap;
+
+  const _BannerActionChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.bgColor,
+    required this.isLoading,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = Responsive.mobileSize(context).width;
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(width * 0.02),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(width * 0.02),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: width * 0.025,
+            vertical: width * 0.015,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isLoading)
+                SizedBox(
+                  width: width * 0.035,
+                  height: width * 0.035,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: color,
+                  ),
+                )
+              else
+                Icon(icon, size: width * 0.035, color: color),
+              SizedBox(width: width * 0.01),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: width * 0.028,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BannerImageContainer extends StatelessWidget {
+  final String base64;
+  final bool isUploading;
+
+  const _BannerImageContainer({
+    required this.base64,
+    required this.isUploading,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
+
+    ImageProvider? imageProvider;
+    try {
+      imageProvider = MemoryImage(base64Decode(base64));
+    } catch (_) {
+      imageProvider = null;
+    }
+
+    return Container(
+      width: double.infinity,
+      height: height * 0.2,
+      decoration: BoxDecoration(
+        color: AppColors.backgroundWhite,
+        borderRadius: BorderRadius.circular(width * 0.04),
+        border: Border.all(color: AppColors.borderGrey.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryNavy.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(width * 0.04),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (imageProvider != null)
+              Image(
+                image: imageProvider,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _errorPlaceholder(width),
+              )
+            else
+              _errorPlaceholder(width),
+
+            // Soft bottom gradient for polish
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                height: height * 0.06,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      AppColors.primaryNavy.withValues(alpha: 0.45),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Uploading overlay
+            if (isUploading)
+              Container(
+                color: Colors.black.withValues(alpha: 0.35),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _errorPlaceholder(double width) {
+    return Container(
+      color: AppColors.lightNavy,
+      child: Center(
+        child: Icon(
+          Icons.broken_image_rounded,
+          color: AppColors.primaryNavy.withValues(alpha: 0.4),
+          size: width * 0.1,
+        ),
+      ),
+    );
+  }
+}
+
+class _AdminEmptyBanner extends StatelessWidget {
+  final bool isUploading;
+  final VoidCallback onTap;
+
+  const _AdminEmptyBanner({required this.isUploading, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Responsive.mobileSize(context);
+    final width = size.width;
+    final height = size.height;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: isUploading ? null : onTap,
+        borderRadius: BorderRadius.circular(width * 0.04),
+        child: Container(
+          width: double.infinity,
+          height: height * 0.18,
+          decoration: BoxDecoration(
+            color: AppColors.backgroundWhite,
+            borderRadius: BorderRadius.circular(width * 0.04),
+            border: Border.all(
+              color: AppColors.primaryNavy.withValues(alpha: 0.25),
+              width: 1.5,
+              strokeAlign: BorderSide.strokeAlignInside,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryNavy.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: CustomPaint(
+            painter: _DashedBorderPainter(
+              color: AppColors.primaryNavy.withValues(alpha: 0.3),
+              radius: width * 0.04,
+            ),
+            child: Center(
+              child: isUploading
+                  ? const CircularProgressIndicator(
+                      color: AppColors.primaryRed,
+                      strokeWidth: 2.5,
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(width * 0.03),
+                          decoration: BoxDecoration(
+                            color: AppColors.lightRed,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.add_photo_alternate_rounded,
+                            color: AppColors.primaryRed,
+                            size: width * 0.07,
+                          ),
+                        ),
+                        SizedBox(height: height * 0.012),
+                        Text(
+                          'Add Event Banner',
+                          style: TextStyle(
+                            fontSize: width * 0.036,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryNavy,
+                          ),
+                        ),
+                        SizedBox(height: height * 0.004),
+                        Text(
+                          'Upload campaign / blood camp poster',
+                          style: TextStyle(
+                            fontSize: width * 0.028,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Soft dashed border for empty admin upload state
+class _DashedBorderPainter extends CustomPainter {
+  final Color color;
+  final double radius;
+
+  _DashedBorderPainter({required this.color, required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+
+    const dashWidth = 6.0;
+    const dashSpace = 4.0;
+    final rrect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(1, 1, size.width - 2, size.height - 2),
+      Radius.circular(radius),
+    );
+
+    final path = Path()..addRRect(rrect);
+    final metrics = path.computeMetrics();
+
+    for (final metric in metrics) {
+      double distance = 0;
+      while (distance < metric.length) {
+        final next = distance + dashWidth;
+        canvas.drawPath(
+          metric.extractPath(distance, next.clamp(0, metric.length)),
+          paint,
+        );
+        distance = next + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // ══════════════════════════════════════════════════════
@@ -456,6 +998,13 @@ class _BloodTypeCard extends StatelessWidget {
             color: AppColors.backgroundWhite,
             borderRadius: BorderRadius.circular(width * 0.035),
             border: Border.all(color: AppColors.borderGrey),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Row(
             children: [
@@ -467,7 +1016,7 @@ class _BloodTypeCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.favorite,
+                  Icons.favorite_rounded,
                   color: AppColors.primaryRed,
                   size: width * 0.055,
                 ),
@@ -482,7 +1031,7 @@ class _BloodTypeCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: width * 0.04,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryRed,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                     SizedBox(height: height * 0.004),
@@ -511,7 +1060,7 @@ class _BloodTypeCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: width * 0.04,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryRed,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                     SizedBox(height: height * 0.004),
@@ -560,8 +1109,16 @@ class _FeatureCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(width * 0.04),
         decoration: BoxDecoration(
-          color: AppColors.lightRed.withValues(alpha: 0.5),
+          color: AppColors.backgroundWhite,
           borderRadius: BorderRadius.circular(width * 0.035),
+          border: Border.all(color: AppColors.borderGrey, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -569,7 +1126,7 @@ class _FeatureCard extends StatelessWidget {
               width: width * 0.13,
               height: width * 0.13,
               decoration: const BoxDecoration(
-                color: AppColors.backgroundWhite,
+                color: AppColors.lightRed,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -588,7 +1145,7 @@ class _FeatureCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: width * 0.04,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryRed,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                   SizedBox(height: height * 0.004),
@@ -629,7 +1186,7 @@ class _AwarenessCard extends StatelessWidget {
           style: TextStyle(
             fontSize: width * 0.042,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: AppColors.primaryNavy,
           ),
         ),
         SizedBox(height: height * 0.015),
@@ -639,7 +1196,7 @@ class _AwarenessCard extends StatelessWidget {
           padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [AppColors.primaryRed, Color(0xFF9B0C13)],
+              colors: [AppColors.primaryRed, AppColors.darkRed],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -780,6 +1337,13 @@ class _AwarenessCard extends StatelessWidget {
               color: AppColors.primaryRed.withValues(alpha: 0.2),
               width: 1,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryRed.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -851,12 +1415,19 @@ class _StatInfoCard extends StatelessWidget {
         color: AppColors.backgroundWhite,
         borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(color: AppColors.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Container(
             padding: EdgeInsets.all(width * 0.022),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.lightRed,
               shape: BoxShape.circle,
             ),
@@ -868,7 +1439,7 @@ class _StatInfoCard extends StatelessWidget {
             style: TextStyle(
               fontSize: width * 0.035,
               fontWeight: FontWeight.bold,
-              color: AppColors.primaryRed,
+              color: AppColors.primaryNavy,
             ),
           ),
           SizedBox(height: height * 0.003),
@@ -889,7 +1460,6 @@ class _StatInfoCard extends StatelessWidget {
 
 // ══════════════════════════════════════════════════════
 // 🚨 URGENT PATIENT CARD (Admin/Volunteer Only)
-// With Call + Mark Cleared Buttons
 // ══════════════════════════════════════════════════════
 class _UrgentPatientCard extends StatelessWidget {
   final Map<String, dynamic> patient;
@@ -923,11 +1493,17 @@ class _UrgentPatientCard extends StatelessWidget {
           color: AppColors.primaryRed.withValues(alpha: 0.5),
           width: 1.5,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryRed.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row: Patient Icon + Name + Blood Group
           Row(
             children: [
               Container(
@@ -953,7 +1529,7 @@ class _UrgentPatientCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: width * 0.04,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.primaryNavy,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -994,7 +1570,6 @@ class _UrgentPatientCard extends StatelessWidget {
 
           SizedBox(height: height * 0.012),
 
-          // Details Container
           Container(
             width: double.infinity,
             padding: EdgeInsets.all(width * 0.03),
@@ -1086,12 +1661,10 @@ class _UrgentPatientCard extends StatelessWidget {
             ),
           ),
 
-          // ✅ Action Buttons Row: Call + Mark Cleared
           SizedBox(height: height * 0.012),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              // Call Button
               if (hasPhone)
                 GestureDetector(
                   onTap: () => UrlHelper.makePhoneCall(context, contactPhone),
@@ -1126,8 +1699,6 @@ class _UrgentPatientCard extends StatelessWidget {
                   ),
                 ),
               if (hasPhone) SizedBox(width: width * 0.02),
-
-              // ✅ Mark as Cleared Button
               GestureDetector(
                 onTap: onClearTap,
                 child: Container(
@@ -1136,10 +1707,10 @@ class _UrgentPatientCard extends StatelessWidget {
                     vertical: height * 0.007,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.1),
+                    color: AppColors.successGreen.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(width * 0.02),
                     border: Border.all(
-                      color: Colors.green.withValues(alpha: 0.3),
+                      color: AppColors.successGreen.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -1148,7 +1719,7 @@ class _UrgentPatientCard extends StatelessWidget {
                       Icon(
                         Icons.check_circle_outline_rounded,
                         size: width * 0.035,
-                        color: Colors.green,
+                        color: AppColors.successGreen,
                       ),
                       SizedBox(width: width * 0.01),
                       Text(
@@ -1156,7 +1727,7 @@ class _UrgentPatientCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: width * 0.028,
                           fontWeight: FontWeight.bold,
-                          color: Colors.green,
+                          color: AppColors.successGreen,
                         ),
                       ),
                     ],

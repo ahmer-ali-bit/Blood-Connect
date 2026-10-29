@@ -50,7 +50,7 @@ class _MainWrapperView extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: pageBody,
       bottomNavigationBar: bottomBar,
     );
@@ -71,12 +71,12 @@ class _CustomBottomBar extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.backgroundWhite,
+        color: AppColors.primaryNavy,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
@@ -145,7 +145,9 @@ class _NavItem extends StatelessWidget {
     final size = Responsive.mobileSize(context);
     final width = size.width;
     final height = size.height;
-    final color = isActive ? AppColors.primaryRed : AppColors.textSecondary;
+    final color = isActive
+        ? AppColors.primaryRed
+        : AppColors.navigationInactive;
 
     return GestureDetector(
       onTap: onTap,
@@ -153,16 +155,40 @@ class _NavItem extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: color, size: width * 0.06),
-          SizedBox(height: height * 0.005),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.03,
+              vertical: height * 0.005,
+            ),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? AppColors.lightRed.withValues(alpha: 0.16)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(width * 0.04),
+            ),
+            child: Icon(icon, color: color, size: width * 0.06),
+          ),
+          SizedBox(height: height * 0.004),
           Text(
             label,
             style: TextStyle(
               color: color,
-              fontSize: width * 0.028,
-              fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+              fontSize: width * 0.026,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
+          if (isActive) ...[
+            SizedBox(height: height * 0.003),
+            Container(
+              width: width * 0.04,
+              height: width * 0.01,
+              decoration: BoxDecoration(
+                color: AppColors.primaryRed,
+                borderRadius: BorderRadius.circular(width * 0.01),
+              ),
+            ),
+          ],
         ],
       ),
     );

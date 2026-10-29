@@ -21,7 +21,7 @@ class UserProfileScreen extends StatelessWidget {
     final width = size.width;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -38,8 +38,8 @@ class UserProfileScreen extends StatelessWidget {
                     'My Profile',
                     style: TextStyle(
                       fontSize: width * 0.048,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryNavy,
                     ),
                   ),
                   IconButton(
@@ -223,6 +223,13 @@ class _InfoTile extends StatelessWidget {
         color: AppColors.backgroundWhite,
         borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(color: AppColors.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -236,7 +243,15 @@ class _InfoTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, color: AppColors.primaryRed, size: width * 0.055),
+                Container(
+                  width: width * 0.09,
+                  height: width * 0.09,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightRed.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(width * 0.02),
+                  ),
+                  child: Icon(icon, color: AppColors.primaryRed, size: width * 0.045),
+                ),
                 SizedBox(width: width * 0.035),
                 Text(
                   label,

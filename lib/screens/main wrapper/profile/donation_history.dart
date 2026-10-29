@@ -48,7 +48,7 @@ class _DonationHistoryView extends StatelessWidget {
         : 'Donation History';
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: width * 0.05),
@@ -66,8 +66,8 @@ class _DonationHistoryView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: width * 0.048,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                   ),
@@ -117,26 +117,35 @@ class _DonationHistoryView extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.history,
-                              size: width * 0.14,
-                              color: AppColors.textHint,
+                            Container(
+                              padding: EdgeInsets.all(width * 0.04),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightRed.withValues(alpha: 0.3),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.history_rounded,
+                                size: width * 0.1,
+                                color: AppColors.primaryRed.withValues(alpha: 0.4),
+                              ),
                             ),
-                            SizedBox(height: height * 0.015),
+                            SizedBox(height: height * 0.02),
                             Text(
                               'No donation history yet',
                               style: TextStyle(
                                 fontSize: width * 0.04,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
                               ),
                             ),
-                            SizedBox(height: height * 0.008),
+                            SizedBox(height: height * 0.006),
                             Text(
-                              'History appears when this user creates blood requests.',
+                              'History appears when this user\ncreates blood requests.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: width * 0.033,
+                                fontSize: width * 0.03,
                                 color: AppColors.textSecondary,
+                                height: 1.4,
                               ),
                             ),
                           ],
@@ -192,6 +201,13 @@ class _HistoryCard extends StatelessWidget {
         color: AppColors.backgroundWhite,
         borderRadius: BorderRadius.circular(width * 0.03),
         border: Border.all(color: AppColors.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -203,7 +219,7 @@ class _HistoryCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.water_drop,
+              Icons.water_drop_rounded,
               color: AppColors.primaryRed,
               size: width * 0.05,
             ),

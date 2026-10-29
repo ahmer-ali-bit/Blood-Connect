@@ -5,7 +5,7 @@ class CommunityProvider extends ChangeNotifier {
   final String fbPage = 'https://www.facebook.com/share/14g6ov63oUZ/';
   final String fbGroup = 'https://www.facebook.com/share/g/1JYwJdY5oa/';
   final String instagram =
-      'https://www.instagram.com/patient_welfare_society_reg?igsh=eHRzdHJhcW5idmx5';
+      'https://www.instagram.com/patientwelfaresociety786?stkn=MTVmY2NmZTQ4ZXU3OQ==';
   final String tiktok =
       'https://www.tiktok.com/@pws11220?_r=1&_t=ZS-97pNSic61vJ';
   final String youtube = 'https://www.youtube.com/@pwspakistan4757';

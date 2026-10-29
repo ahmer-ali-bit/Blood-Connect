@@ -32,7 +32,7 @@ class _ProfileSettingsView extends StatelessWidget {
     final user = provider.userData;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -45,8 +45,8 @@ class _ProfileSettingsView extends StatelessWidget {
                 'Profile & Settings',
                 style: TextStyle(
                   fontSize: width * 0.05,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primaryNavy,
                 ),
               ),
 
@@ -62,8 +62,23 @@ class _ProfileSettingsView extends StatelessWidget {
                     ),
                   );
                 },
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: height * 0.008),
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    vertical: height * 0.018,
+                    horizontal: width * 0.025,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundWhite,
+                    borderRadius: BorderRadius.circular(width * 0.04),
+                    border: Border.all(color: AppColors.borderGrey),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
                   child: Row(
                     children: [
                       Consumer<ProfileProvider>(
@@ -345,15 +360,23 @@ class _SettingsTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(width * 0.03),
-        child: Padding(
+        child: Container(
           padding: EdgeInsets.symmetric(
             vertical: height * 0.018,
             horizontal: width * 0.01,
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.textSecondary, size: width * 0.06),
-              SizedBox(width: width * 0.04),
+              Container(
+                width: width * 0.1,
+                height: width * 0.1,
+                decoration: BoxDecoration(
+                  color: AppColors.lightRed.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(width * 0.025),
+                ),
+                child: Icon(icon, color: AppColors.primaryRed, size: width * 0.05),
+              ),
+              SizedBox(width: width * 0.035),
               Expanded(
                 child: Text(
                   title,
@@ -366,7 +389,7 @@ class _SettingsTile extends StatelessWidget {
               ),
               Icon(
                 Icons.arrow_forward_ios_rounded,
-                size: width * 0.04,
+                size: width * 0.035,
                 color: AppColors.textSecondary,
               ),
             ],

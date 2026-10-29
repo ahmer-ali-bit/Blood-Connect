@@ -3,32 +3,38 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primaryRed = Color(0xFFD3101B);
-  static const Color lightRed = Color(0xFFFDE8E8);
-  static const Color darkRed = Color(0xFF9B0C13);
+  // Primary Brand Colors
+  // Extracted from the supplied BloodConnect reference artwork.
+  static const Color primaryRed = Color(0xFFD20B12);
+  static const Color darkRed = Color(0xFFA7070C);
+  static const Color primaryNavy = Color(0xFF062D69);
 
-  static const Color backgroundWhite = Color(0xFFFFFFFF);
-  static const Color backgroundOffWhite = Color(0xFFFAFAFA);
-  static const Color cardBackground = Color(0xFFFFFFFF);
+  // Backgrounds & Surfaces
+  static const Color backgroundWhite = Color(
+    0xFFFFFFFF,
+  ); // Cards, Bottom Nav, Containers
+  // Deliberately blue-tinted so the brand theme is visible behind white cards.
+  static const Color backgroundOffWhite = Color(0xFFE7F0FC);
 
-  static const Color textPrimary = Color(0xFF111827);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color textHint = Color(0xFF9CA3AF);
-  static const Color textWhite = Color(0xFFFFFFFF);
+  // Tints & Highlights
+  static const Color lightRed = Color(0xFFFFECEC);
+  static const Color lightNavy = Color(0xFFD8E7FA);
 
-  static const Color borderGrey = Color(0xFFE5E7EB);
-  static const Color dividerGrey = Color(0xFFF3F4F6);
+  // Text Colors
+  static const Color textPrimary = Color(0xFF062D69);
+  static const Color textSecondary = Color(0xFF536A8A);
+  static const Color navigationInactive = Color(0xFFB7C9E5);
 
-  static const Color urgentBg = Color(0xFFFDE8E8);
-  static const Color urgentText = Color(0xFFD3101B);
+  // Borders & Dividers
+  static const Color borderGrey = Color(0xFFDCE5EF);
 
-  static const Color availableBg = Color(0xFFDCFCE7);
-  static const Color availableText = Color(0xFF16A34A);
+  // Status Colors
+  static const Color successGreen = Color(0xFF10B981);
+  static const Color warningOrange = Color(0xFFF59E0B);
 
-  static const Color normalBg = Color(0xFFF3F4F6);
-  static const Color normalText = Color(0xFF4B5563);
-
-  static const Color facebookBlue = Color(0xFF1877F2);
-
-  static Color shadowColor = Colors.black.withValues(alpha: 0.05);
+  // Specific Badges
+  static const Color urgentBg = Color(0xFFFEE2E2);
+  static const Color urgentText = Color(0xFFEF4444);
+  static const Color availableBg = Color(0xFFD1FAE5);
+  static const Color availableText = Color(0xFF059669);
 }

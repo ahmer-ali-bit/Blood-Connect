@@ -27,7 +27,7 @@ class InfoContentScreen extends StatelessWidget {
     final width = size.width;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundWhite,
+      backgroundColor: AppColors.backgroundOffWhite,
       body: SafeArea(
         child: Column(
           children: [
@@ -45,8 +45,8 @@ class InfoContentScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: width * 0.048,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryNavy,
                       ),
                     ),
                   ),

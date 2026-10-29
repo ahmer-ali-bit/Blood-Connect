@@ -40,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen>
     final user = FirebaseAuth.instance.currentUser;
     final bool isLoggedIn = user != null;
 
-    // ✅ Bilkul simple check: Logged in hai to Main App, warna Login Screen
+    // ✅ Simple check: Logged in hai to Main App, warna Login Screen
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -67,77 +67,129 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
+          // ══════════════════════════════════════════════
+          // 🖼️ TOP & CENTER CONTENT (Logo + Titles)
+          // ══════════════════════════════════════════════
           FadeTransition(
             opacity: _fadeAnimation,
-            child: Align(
-              alignment: const Alignment(0, -0.15),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: width * 0.08),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      height: height * 0.16,
-                      width: width * 0.35,
-                      child: Image.asset(
-                        'assets/images/blood drop.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.water_drop_rounded,
-                          size: width * 0.2,
-                          color: AppColors.primaryRed,
+            child: SafeArea(
+              child: Align(
+                alignment: const Alignment(0, -0.35),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.08),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 🔝 Top Image (PWS Logo Art)
+                      SizedBox(
+                        height: height * 0.22,
+                        width: width * 0.55,
+                        child: Image.asset(
+                          'assets/images/top_splash.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => SizedBox(
+                            height: height * 0.16,
+                            width: width * 0.35,
+                            child: Image.asset(
+                              'assets/images/blood drop.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => Icon(
+                                Icons.water_drop_rounded,
+                                size: width * 0.2,
+                                color: AppColors.primaryRed,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: height * 0.025),
-                    RichText(
-                      text: TextSpan(
+
+                      SizedBox(height: height * 0.02),
+
+                      // 📝 PWS Header Text
+                      Text(
+                        'PWS',
                         style: TextStyle(
-                          fontSize: width * 0.075,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5,
+                          fontSize: width * 0.065,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.primaryNavy,
+                          letterSpacing: 1.2,
                         ),
-                        children: const [
-                          TextSpan(
-                            text: 'Blood',
-                            style: TextStyle(color: AppColors.primaryRed),
-                          ),
-                          TextSpan(
-                            text: 'Connect',
-                            style: TextStyle(color: AppColors.textPrimary),
-                          ),
-                        ],
                       ),
-                    ),
-                    SizedBox(height: height * 0.012),
-                    Text(
-                      'Be a donor. Be someone\'s hope.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: width * 0.035,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500,
+
+                      SizedBox(height: height * 0.002),
+
+                      // 🩸 "BloodConnect" Styled Title
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: TextStyle(
+                            fontSize: width * 0.075,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                          ),
+                          children: const [
+                            TextSpan(
+                              text: 'Blood',
+                              style: TextStyle(color: AppColors.primaryRed),
+                            ),
+                            TextSpan(
+                              text: 'Connect',
+                              style: TextStyle(color: AppColors.primaryNavy),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+
+                      SizedBox(height: height * 0.012),
+
+                      // 🏷️ Tagline (CONNECT • DONATE • SAVE LIVES)
+                      Text(
+                        'CONNECT  •  DONATE  •  SAVE LIVES',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: width * 0.028,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
+
+          // ══════════════════════════════════════════════
+          // 🖼️ BOTTOM SPLASH IMAGE (Blood Drop Water Ripple)
+          // ══════════════════════════════════════════════
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
             child: SizedBox(
               width: width,
-              height: height * 0.28,
+              height: height * 0.35,
               child: Image.asset(
-                'assets/images/splash.png',
+                'assets/images/splash_bottom.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) {
-                  return ClipPath(
-                    clipper: _BottomWaveClipper(),
-                    child: Container(color: AppColors.primaryRed),
+                  // Fallback to old bottom splash image or wave clipper
+                  return Image.asset(
+                    'assets/images/splash.png',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => ClipPath(
+                      clipper: _BottomWaveClipper(),
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [AppColors.primaryRed, AppColors.darkRed],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                        ),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -149,6 +201,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
+// ── Fallback Wave Clipper ──
 class _BottomWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

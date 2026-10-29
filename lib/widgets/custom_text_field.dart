@@ -85,7 +85,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         hintText: widget.hintText,
         hintStyle: TextStyle(
           fontSize: screenWidth * 0.036,
-          color: AppColors.textHint,
+          color: AppColors.textSecondary,
           fontWeight: FontWeight.w400,
         ),
         filled: true,
