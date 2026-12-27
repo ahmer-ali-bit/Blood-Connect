@@ -1,18 +1,23 @@
-# blood_connect
+# Blood Connect
 
-A new Flutter project.
+A blood donation app built with **Flutter** and **Firebase** that connects
+donors with people in need.
+
+## Features
+
+- Donor and requester authentication
+- Search and connect with nearby donors
+- Blood group based matching
+- Notifications and request tracking
+
+## Tech Stack
+
+- **Flutter** / **Dart**
+- **Firebase** (Auth, Firestore, Cloud Functions)
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# Blood-Connect
+```bash
+flutter pub get
+flutter run
+```
